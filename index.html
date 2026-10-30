@@ -942,6 +942,143 @@ SA.push(
 );
 
 
+/* ===== Week 10 (Oct 26–30) + Exam 2 study guide (posted 10.26) ===== */
+TOPICS.push({id:"fine",name:"Fine-tuning (White)",exam:3});
+TNAME.fine="Fine-tuning (White)";
+SCOPES.all.topics.push("fine");
+// Exam 2 study guide (10.26): techniques = EV + probability/Bayes; issues = Miracles, Doomsday, Simulation, Boltzmann. Norcross and utility scales are not listed.
+SCOPES.e2.topics.splice(0,SCOPES.e2.topics.length,"ev","prob","bayes","doomsday","sim","boltz");
+
+LESSONS.formula.html+=`
+<div class="sec"><h3>Exam 2 study guide additions</h3><div class="formula">Pr(A|B) = Pr(B|A)·Pr(A) / [Pr(B|A)·Pr(A) + Pr(B|not A)·Pr(not A)]
+More than two branches: Pr(H1|E) = Pr(E|H1)Pr(H1) / [Pr(E|H1)Pr(H1) + Pr(E|H2)Pr(H2) + Pr(E|H3)Pr(H3) + …]
+Independence: A is independent of B ⇔ Pr(A) = Pr(A|B)</div>
+<p class="small">The study guide prints "Pr(A and B) = Pr(A)*Pr(A|B)". The slides (L17) and HW keys use Pr(A and B) = Pr(A)·Pr(B|A), which is the correct rule. Use that one.</p></div>`;
+
+LESSONS.doomsday.src="10.14–10.16 · slides L20–L21 · Leslie 1996, The End of the World ch. 5, pp. 187–205";
+LESSONS.doomsday.html=LESSONS.doomsday.html.replace('<div class="sec"><h3>Common mistakes</h3>',`<div class="sec"><h3>Peeters' version: spaceships, SSA and SIA (slides L20–L21)</h3>
+<p><b>Analogy #1:</b> 1010 volunteers, a 1,000-person ship and a 10-person ship, and you wake up in hibernation not knowing which. You should think you're most likely on the big ship. That's the <b>Self-Sampling Assumption (SSA)</b>: reason as if you are a random sample of all observers.</p>
+<p><b>Analogy #2:</b> a coin decides whether a 1,000-person or a 10-person ship is sent; pods are numbered in order. You see pod #7. Pr(big | #7) = .5(1/1000) / [.5(1/1000) + .5(1/10)] = 1/101 ≈ .0099. Doomsday application: Doom Soon = 100 billion humans ever (L20 used 200 billion), Doom Delayed = 50 trillion; your birth rank is about 60 billion, the "pod number."</p>
+<p><b>Analogy #3 (the objection):</b> 1010 possible astronauts; heads sends the big ship (1,000 woken), tails the small one (10 woken); the rest sleep forever. Waking up is itself evidence: Pr(H | I wake) = .5(1000/1010) / [.5(1000/1010) + .5(10/1010)] = 1000/1010 ≈ .99. Then pod #7 brings it back to exactly .5. This is the <b>Self-Indication Assumption (SIA)</b>: given your existence, favour hypotheses with more observers. Under SIA, the boost from existing cancels the doomsday shift.</p>
+<p>Peeters' question: which analogy, #2 or #3, better fits our existence? The study guide lists "the self-indication assumption" for Exam 2.</p></div>
+<div class="sec"><h3>Common mistakes</h3>`);
+
+LESSONS.sim.src="10.19 · slides L22–L23 · Bostrom 2003, Are You Living in a Computer Simulation?";
+LESSONS.sim.html=LESSONS.sim.html.replace('<div class="sec"><h3>Objections and replies (from the paper)</h3>',`<div class="sec"><h3>Peeters' framing (slides L22–L23)</h3>
+<div class="formula">Pr(Sim) = # simulated minds / (# simulated minds + # non-simulated minds)</div>
+<p><b>Claim 1:</b> given certain assumptions, most minds are simulated. <b>Claim 2:</b> the likelihood that you are a simulated mind equals the fraction of simulated conscious minds over all conscious minds.</p>
+<p><b>Assumptions behind Claim 1 (L23):</b> (1) substrate independence; (2) large computers can simulate many minds very quickly; (3) we're talking about ancestor simulations, i.e. the civilization's history up to technological maturity; (4) a civilization with the technology and the desire will run "hugely many" simulations.</p>
+<p><b>The bunker thought experiment (L22):</b> 3 million people are drugged and put in blue-walled cells, 2,999,900 in Japan and 100 in the Falklands. You wake in one. Guess Asia: the chance you're in Japan is 2,999,900/3,000,000 ≈ .99997. Same structure as Claim 2.</p>
+<p><b>Bostrom's three claims, as on the slide:</b> (1) almost no civilization becomes technologically mature; (2) almost no technologically mature civilization would run ancestor simulations; (3) you are almost certainly a simulated mind. Thesis: at least one must be true.</p>
+<p class="small">The study guide also lists "some questions about his calculations." Bostrom's equation was worked "on board" in class, so whatever was said about it isn't in the posted materials.</p></div>
+<div class="sec"><h3>Objections and replies (from the paper)</h3>`);
+LESSONS.boltz.src="10.21–10.23 · Dogramaci & Schoenfield 2024, Why I Am Not a Boltzmann Brain · slide L23 lists the topic but has no content slides";
+
+LESSONS.fine={title:"Fine-tuning (White)", topic:"fine", src:"10.28–11.06 · White 2000, Fine-Tuning and Multiple Universes · no slides posted yet · not on the Exam 2 study guide (continues after the exam)", html:`
+<div class="sec"><h3>Key terms</h3><dl>
+<dt>Fine-tuning</dt><dd>Our universe is life-permitting only because of the precise values of arbitrary-seeming constants and initial conditions. Most possible outcomes of a big bang would be dud universes.</dd>
+<dt>Multiple Universe hypothesis (M)</dt><dd>There are very many universes (coexisting, or in a temporal sequence like Wheeler's), each with randomly assigned constants.</dd>
+<dt>E vs E′</dt><dd>E: <i>our</i> universe α is life-permitting (T1α). E′: <i>some</i> universe is life-permitting (∃x T1x).</dd>
+<dt>Inverse Gambler's Fallacy (Hacking)</dt><dd>Seeing one roll land double six and concluding the dice have probably been rolled many times before.</dd>
+<dt>Observational selection effect</dt><dd>A process restricts which outcomes can be observed: no one could observe a dud universe.</dd>
+<dt>Converse selection effect</dt><dd>If some favourable outcome happens, you are guaranteed to observe it (Jane is woken if any player rolls double six). White: our existence doesn't have this.</dd>
+<dt>Screening off</dt><dd>M makes E and the Design hypothesis D probabilistically independent: given many universes, a designer doesn't make <i>ours</i> more likely to be fine-tuned.</dd></dl></div>
+<div class="sec"><h3>White's main argument</h3>
+<div class="formula">P1: P(H|E&K) > P(H|K)  ⇔  P(E|H&K) > P(E|¬H&K)
+P2: P(H|E&K) = P(H|K)  ⇔  P(E|H&K) = P(E|¬H&K)
+With n equally likely configurations and m universes:
+P(E′ | m = k) = 1 − (1 − 1/n)^k     (rises with k)
+P(E | M) = 1/n = P(E | ¬M)         (doesn't depend on how many other universes there are)</div>
+<div class="prem">(1) Evidence confirms a hypothesis iff it is more likely given the hypothesis than given its denial (P1, P2).<br>(2) Our evidence is E: our universe α is life-permitting.<br>(3) α's constants are selected randomly, independently of any other universes, so P(E|M) = P(E|¬M) = 1/n.<br>(C) So by P2, P(M|E) = P(M): the fine-tuning of our universe doesn't confirm the Multiple Universe hypothesis "one iota."</div></div>
+<div class="sec"><h3>Objections and White's replies</h3><ol>
+<li><b>"We also know E′, and M does raise P(E′)."</b> Reply: use your total evidence. E entails E′, so P(M|E′&E) = P(M|E) = P(M). Analogy: "I feel sick" doesn't support "Adam got drunk" just because Adam's drinking raises the chance that <i>someone</i> in the room feels sick.</li>
+<li><b>Inverse Gambler's Fallacy:</b> universes, like dice, "have no memories." Learning that <i>some</i> roll was double six supports many rolls; witnessing <i>this</i> roll land double six doesn't.</li>
+<li><b>Carter's hypothesis (all configurations exist), via Hacking:</b> M* entails E′ but not E, so the same problem arises.</li>
+<li><b>Observational selection (McGrath's Jane cases):</b> Case A (woken at the first double six) relies on assuming there'd be many rolls. Case B (woken if any player rolls double six) is sound because of the converse selection effect. Case B* (woken only if her own partner rolls it) gives no support. Our existence is like B*: we're products of this big bang, not spirits waiting for any life-permitting universe.</li>
+<li><b>"M makes fine-tuning less surprising, so it's confirmed" (Leslie):</b> reply with Leslie's own shooting analogy. Being in a crowd makes being shot less surprising (M screens off the malicious-gunman hypothesis D), but being shot gives no reason to think you're in a crowd: P(E|M&¬D) = P(E|¬M&¬D). Betting test: with an n% prior of being in a crowd, you're in a crowd in only n% of the cases where you're hit.</li></ol>
+<p>White's upshot: surprise-reduction isn't confirmation. What makes fine-tuning surprising is that it's more probable given a designer. M would make it unsurprising <i>if</i> we knew M independently, but fine-tuning gives no reason to believe M.</p></div>
+<div class="sec"><h3>Common mistakes</h3><ul><li>Using E′ ("some universe is life-permitting") as the evidence instead of E ("ours is").</li><li>Thinking White denies there are many universes. He only denies that fine-tuning is evidence for them.</li><li>Confusing "less surprising" with "more probable."</li></ul></div>
+<div class="sec"><h3>Worked example</h3><p>n = 1,000,000 equally likely configurations, one of which permits life.</p>
+<ol class="steps"><li>One universe: P(E′) = P(E) = 1/1,000,000</li><li>1,000,000 universes: P(E′) = 1 − (1 − 10⁻⁶)^1,000,000 ≈ 1 − e⁻¹ ≈ .632</li><li>But P(E | 1,000,000 universes) = 1/1,000,000 still: our universe's draw is independent.</li><li>So P(E|M) = P(E|¬M), and by P2, E doesn't confirm M.</li></ol></div>`};
+
+GENS.doom_ship={topic:"doomsday", name:"Spaceships: SSA vs SIA", gen(L){
+  const B=pick([100,1000]), s=pick([5,10,20]), k=ri(1,s), q=L===1?.5:pick([.5,.4,.6]);
+  const pBig=(q/B)/((q/B)+((1-q)/s));
+  const parts=[{label:`Analogy #2 (SSA): Pr(big ship | pod #${k})`,answer:pBig}];
+  const steps=[`Pr(pod #${k} | big) = 1/${B}, Pr(pod #${k} | small) = 1/${s}`,`Pr(big | #${k}) = ${q}(1/${B}) / [${q}(1/${B}) + ${f(1-q)}(1/${s})] = ${fp(pBig)}`];
+  if(L>=2){const tot=B+s; const pw=(q*B/tot)/((q*B/tot)+((1-q)*s/tot)); parts.push({label:"Analogy #3 (SIA): Pr(big | you wake up)",answer:pw},{label:`Analogy #3: Pr(big | wake up & pod #${k})`,answer:q});
+    steps.push(`Analogy #3: ${tot} possible astronauts. Pr(wake | big) = ${B}/${tot}, Pr(wake | small) = ${s}/${tot}`,`Pr(big | wake) = ${q}(${B}/${tot}) / [${q}(${B}/${tot}) + ${f(1-q)}(${s}/${tot})] = ${fp(pw)}`,`Then pod #${k}: ${fp(pw)}(1/${B}) / [${fp(pw)}(1/${B}) + ${fp(1-pw)}(1/${s})] = ${q}: back to the prior. SIA cancels the doomsday shift.`);}
+  return {prompt:`A ${L===1?"fair coin":`chance ${q} device`} decides whether a ${B}-person ship (big) or a ${s}-person ship (small) is sent; pods are numbered 1 to N in each ship. You wake up and see pod #${k}.${L>=2?` For Analogy #3: there are ${B+s} possible astronauts; whichever ship isn't sent, its people sleep forever.`:""}`,parts,steps};
+}};
+GENS.doom_br={topic:"doomsday", name:"Doomsday with birth rank", gen(L){
+  const Ns=pick([100e9,200e9]), Nd=pick([50e12,10e12]), p=pick([.01,.05,.1,.2,.5]);
+  const post=(p/Ns)/((p/Ns)+((1-p)/Nd));
+  const parts=[{label:"Pr(DS | birth rank 60 billion)",answer:post}];
+  const steps=[`Likelihoods (SSA): Pr(BR | DS) = 1/${Ns/1e9} billion, Pr(BR | DD) = 1/${Nd/1e12} trillion`,`Pr(DS | BR) = ${p}/${Ns/1e9}B / [${p}/${Ns/1e9}B + ${f(1-p)}/${Nd/1e12}T]`,`Multiply top and bottom by ${Nd/1e12} trillion: ${p}·${f(Nd/Ns)} / [${p}·${f(Nd/Ns)} + ${f(1-p)}] = ${fp(post)}`];
+  if(L===3){parts.push({label:"Same, but with SIA (prior weighted by # of observers)",answer:p}); steps.push(`SIA: Pr(DS | I exist) = ${p}·${Ns/1e9}B / [${p}·${Ns/1e9}B + ${f(1-p)}·${Nd/1e12}T]`,`Updating that on birth rank multiplies by 1/N again, so the N's cancel: Pr(DS) = ${p}, the original prior.`);}
+  return {prompt:`Doom Soon (DS): ${Ns/1e9} billion humans ever live. Doom Delayed (DD): ${Nd/1e12} trillion. Your prior for DS is ${p}. You're about the 60 billionth human.`,parts,steps};
+}};
+GENS.bayes_multi={topic:"bayes", name:"Bayes with three branches", gen(L){
+  const sc=pick([{h:["Shop A","Shop B","Shop C"],e:"jams"},{h:["Driver 1","Driver 2","Driver 3"],e:"is late"},{h:["Lab 1","Lab 2","Lab 3"],e:"returns an error"}]);
+  const pr=pick([[.5,.3,.2],[.6,.3,.1],[.4,.4,.2],[.2,.5,.3]]), lk=pick([[.1,.05,.01],[.02,.1,.2],[.3,.1,.05]]);
+  const tot=pr.reduce((a,x,i)=>a+x*lk[i],0); const j=ri(0,2); const post=pr[j]*lk[j]/tot;
+  return {prompt:`A job goes to ${sc.h[0]}, ${sc.h[1]} or ${sc.h[2]} with probabilities ${pr.join(", ")}. The chance it ${sc.e} is ${lk[0]}, ${lk[1]} and ${lk[2]} respectively. It ${sc.e}. What's the probability it was ${sc.h[j]}?`,
+    parts:[{label:"Pr(E) (total)",answer:tot},{label:`Pr(${sc.h[j]} | E)`,answer:post}],
+    steps:[`Pr(E) = ${pr.map((x,i)=>`${x}(${lk[i]})`).join(" + ")} = ${fp(tot)}`,`Pr(${sc.h[j]} | E) = ${pr[j]}(${lk[j]}) / ${fp(tot)} = ${fp(post)}`,`Same formula as two branches, with one more term in the denominator.`]};
+}};
+GENS.fine_mu={topic:"fine", name:"White: E vs E′", gen(L){
+  const n=pick([1e4,1e5,1e6]), k=pick([1,n/10,n,3*n]); const pE2=1-Math.pow(1-1/n,k);
+  const parts=[{label:"P(E′): some universe is life-permitting",answer:pE2,tol:Math.max(pE2*.01,1e-7)},{label:"P(E): our universe is life-permitting",answer:1/n,tol:1e-3/n},{label:"Does E confirm many universes?",kind:"choice",options:["Yes: P(E|M) > P(E|¬M)","No: P(E|M) = P(E|¬M)"],answer:1}];
+  const steps=[`P(E′ | ${k.toLocaleString()} universes) = 1 − (1 − 1/${n.toLocaleString()})^${k.toLocaleString()} = ${fp(pE2)}`,`P(E) = 1/${n.toLocaleString()} = ${fp(1/n)} however many universes exist: our universe's draw is independent ("dice have no memories").`,`By P2, P(M|E) = P(M): no confirmation. E′ rises with M, but E entails E′, and total evidence is E.`];
+  if(L===3){const m=pick([5,25,50]); const w=1-Math.pow(35/36,m); parts.push({label:`Case B: Pr(Jane is woken) with ${m} players`,answer:w}); steps.push(`Case B: woken iff any of ${m} players rolls double six: 1 − (35/36)^${m} = ${fp(w)}. More players → more likely woken (converse selection effect). Case B*: depends on her own partner only → 1/36 regardless.`);}
+  return {prompt:`Suppose there are ${n.toLocaleString()} equally likely configurations of constants, exactly one of which permits life, and ${k.toLocaleString()} universe${k===1?"":"s"}, each assigned a configuration at random.`,parts,steps};
+}};
+GEN_IDS.push("doom_ship","doom_br","bayes_multi","fine_mu");
+
+MCQ.push(
+{t:"doomsday",d:1,q:"The Self-Sampling Assumption (SSA) says…",o:["favour hypotheses with more observers","reason as if you are a random sample of all observers","you are probably in a simulation","ignore your birth rank"],a:1,e:"Slide L20/L21: SSA, reason as if you are a random sample of all observers (Analogy #1, the big ship)."},
+{t:"doomsday",d:2,q:"The Self-Indication Assumption (SIA) says…",o:["reason as a random sample of all observers","given your existence, favour hypotheses with more observers over hypotheses with fewer","assign equal probability to each centered world","weight future selves more"],a:1,e:"Slide L21. In Analogy #3, waking up makes the big-ship hypothesis about 1000/1010 likely."},
+{t:"doomsday",d:3,q:"In Analogy #3 (fair coin, 1,000 vs 10 woken, you see pod #7), what is Pr(big ship) after both updates?",o:["≈ .0099","≈ .99","Exactly .5","Exactly 0"],a:2,e:"Waking: 1000/1010. Pod #7: (1000/1010)(1/1000) vs (10/1010)(1/10), equal, so .5. SIA cancels the SSA doomsday shift."},
+{t:"doomsday",d:2,q:"In Analogy #2 (fair coin, 1,000 vs 10 pods, you see pod #7), Pr(big ship | #7) is about…",o:[".5",".99",".0099",".1"],a:2,e:".5(1/1000) / [.5(1/1000) + .5(1/10)] = 1/101 ≈ .0099."},
+{t:"sim",d:1,q:"In Peeters' bunker case (2,999,900 cells in Japan, 100 in the Falklands), what should you guess?",o:["South America","Asia","50/50","No basis to guess"],a:1,e:"2,999,900/3,000,000 ≈ .99997. Same structure as 'Pr(Sim) = fraction of minds that are simulated.'"},
+{t:"sim",d:2,q:"Which is NOT one of the assumptions behind 'most minds are simulated' on slide L23?",o:["Substrate independence","Large computers can simulate many minds quickly","Civilizations with the technology and desire run hugely many simulations","Posthumans are morally obliged to run simulations"],a:3,e:"L23's four: substrate independence; fast large computers; ancestor simulations; tech + desire → hugely many simulations."},
+{t:"fine",d:1,q:"White's main claim is that the fine-tuning of our universe…",o:["proves there's a designer","confirms the Multiple Universe hypothesis","gives no reason to believe in multiple universes","shows there is only one universe"],a:2,e:"P(E|M) = P(E|¬M) = 1/n, so by P2 P(M|E) = P(M)."},
+{t:"fine",d:2,q:"Why is P(E|M) = P(E|¬M) for E = 'our universe α is life-permitting'?",o:["Because M is false","α's constants are set randomly and independently of other universes, so it's 1/n either way","Because E′ is certain","Because of the observational selection effect"],a:1,e:"Like independent dice rolls: other universes don't change the odds for this one."},
+{t:"fine",d:2,q:"The Inverse Gambler's Fallacy is…",o:["thinking a double six is due after many misses","seeing one roll land double six and concluding the dice have probably been rolled many times before","believing in many universes","assuming independence"],a:1,e:"Hacking's term. Learning that SOME roll landed double six would support many rolls; witnessing THIS one doesn't."},
+{t:"fine",d:2,q:"Why does Jane's inference work in Case B but not Case B*?",o:["She's awake longer in B","In B she's woken if ANY player rolls double six (converse selection effect); in B* only her own partner's roll matters","B* has fewer dice","It works in both"],a:1,e:"More players raise the chance she's woken only in B. White: our existence is like B*, since we're products of this big bang."},
+{t:"fine",d:3,q:"What does White's shooting analogy show?",o:["Being shot confirms you're in a crowd","A hypothesis can make an event less surprising without being confirmed by it","Designers exist","Crowds attract gunmen"],a:1,e:"Being in a crowd screens off the malicious-gunman hypothesis (less surprising), but P(shot | crowd, random) = P(shot | alone, random), so no confirmation."},
+{t:"fine",d:3,q:"Objection: 'M raises P(E′), and we know E′, so E′ confirms M.' White's reply?",o:["E′ is false","Use total evidence: E entails E′, so P(M|E′&E) = P(M|E) = P(M)","E′ doesn't follow from E","M lowers P(E′)"],a:1,e:"Like 'I feel sick' not supporting 'Adam got drunk' just because Adam's drinking raises the chance someone feels sick."}
+);
+
+SA.push(
+{id:"sa_doom_sia",t:"doomsday",type:"or",q:"Give the Self-Indication Assumption objection to the doomsday argument, using Peeters' spaceship analogies.",
+ model:"Doomsday reasoning uses SSA: reason as a random sample of all observers. In Analogy #2 (coin, 1,000- or 10-person ship, you see pod #7), Pr(big | #7) ≈ 1/101, just as a low birth rank shifts us toward Doom Soon.\nObjection (SIA): given your existence, favour hypotheses with more observers. Analogy #3 is the better model: there are 1010 possible astronauts and only the sent ship's people wake. Waking up makes the big ship 1000/1010 likely, and then pod #7 brings it back to exactly .5. The two effects cancel, so our birth rank gives no net reason to expect doom soon.\nOpen question (Peeters): which analogy fits our existence better?",
+ pts:["States SSA and the doomsday shift (Analogy #2)","States SIA: existence favours more-observer hypotheses","Analogy #3: waking boosts big ship, pod # brings it back (cancels)","Raises which analogy fits our situation (or a reason for/against SIA)"]},
+{id:"sa_fine_pc",t:"fine",type:"pc",q:"State White's argument that fine-tuning doesn't confirm the Multiple Universe hypothesis, in premise–conclusion form.",
+ model:"(1) E confirms H iff P(E|H) > P(E|¬H); if P(E|H) = P(E|¬H), then P(H|E) = P(H) (P1, P2).\n(2) Our evidence is E: our universe α is life-permitting, not merely E′, that some universe is.\n(3) α's constants are drawn randomly from n equally likely configurations, independently of any other universes, so P(E|M) = 1/n = P(E|¬M).\n(C) So P(M|E) = P(M): the fine-tuning of our universe doesn't confirm the Multiple Universe hypothesis.",
+ pts:["Probabilistic confirmation principle (P1/P2)","Distinguishes E (our universe) from E′ (some universe)","Independence → P(E|M) = P(E|¬M) = 1/n","Conclusion: no confirmation of M"]},
+{id:"sa_fine_igf",t:"fine",type:"ex",q:"Explain the Inverse Gambler's Fallacy and how White applies it to fine-tuning (2–4 sentences).",
+ model:"The Inverse Gambler's Fallacy (Hacking) is seeing a single roll land double six and concluding the dice have probably been rolled many times before, since a double six is unlikely in one roll but likely over many. It's a fallacy because dice have no memories: earlier rolls don't change the odds of this roll. Inferring many universes from our universe being life-permitting makes the same mistake, since other universes don't make this one more likely to be life-permitting. Learning that some roll, or some universe, was a double six would be different.",
+ pts:["Defines the fallacy (single observed roll → many past rolls)","Why it's a fallacy: independence / no memories","Application: other universes don't raise P(our universe is life-permitting)","(bonus) contrast with learning that SOME roll succeeded"]},
+{id:"sa_fine_surprise",t:"fine",type:"or",q:"Give Leslie's 'it makes fine-tuning less surprising' argument for multiple universes and White's reply using the shooting analogy.",
+ model:"Argument: a fine-tuned universe by pure chance would be an extraordinary fluke. Many universes make it unsurprising (some universe was bound to be life-permitting, and we could only find ourselves in one), and theories that reduce amazement are thereby supported.\nReply: reducing surprise isn't confirmation. Shot by a randomly fired gun in the dark: being in a crowd would make it less surprising, since it screens off the malicious-gunman hypothesis. But being shot gives no reason to think you're in a crowd, because P(shot | crowd, random) = P(shot | alone, random). A betting test confirms it: with an n% prior of being in a crowd, you're in a crowd in only n% of the cases where you're hit. Likewise M would make fine-tuning unsurprising if we knew M independently, but fine-tuning gives no evidence for M.",
+ pts:["States the surprise-reduction argument","Shooting analogy: crowd makes being shot less surprising","But P(E|M) = P(E|¬M), so no confirmation (screening off)","Applies the lesson to M and fine-tuning"]}
+);
+
+const GL10=[
+['doomsday','Self-Sampling Assumption (SSA)','Reason as if you are a random sample of all observers (slides L20–L21).'],
+['doomsday','Self-Indication Assumption (SIA)','Given your existence, favour hypotheses with more observers over hypotheses with fewer (L21).'],
+['doomsday','Birth rank','Your position among all humans who ever live (about the 60 billionth): the "pod number" in the spaceship analogy.'],
+['sim','Pr(Sim)','# simulated minds / (# simulated minds + # non-simulated minds) (L22).'],
+['fine','Fine-tuning','Our universe permits life only because of the precise values of arbitrary-seeming constants and initial conditions.'],
+['fine','Multiple Universe hypothesis','There are very many universes with randomly assigned constants.'],
+['fine','E vs E′ (White)','E: our universe is life-permitting. E′: some universe is life-permitting. M raises P(E′) but not P(E).'],
+['fine','Inverse Gambler\'s Fallacy','Inferring many earlier rolls from seeing one roll land double six (Hacking).'],
+['fine','Converse selection effect','You are guaranteed to observe a favourable outcome if any occurs (Jane, Case B). Absent for us (Case B*).'],
+['fine','Screening off','Given M, the Design hypothesis no longer raises the probability that our universe is fine-tuned.'],
+['fine','Surprising vs improbable','An event is surprising when some not-wildly-improbable alternative hypothesis makes it much more probable. Reducing surprise isn\'t confirming.'],
+];
+
 /* =========================================================
    UNITS (from the Canvas schedule page) + user focus weights
    ========================================================= */
@@ -953,11 +1090,12 @@ const UNITS=[
 {wk:5,dates:'Sep 22–25',title:'Collective action',topics:['collective','te'],work:'HW4 due Fri Sep 25 (key posted, Q3 has errors)',read:'Kagan 2011 · slides L11–L13 · Exam 1 study guide'},
 {wk:6,dates:'Sep 28–Oct 2',title:'Exam 1 · Adding harms',topics:['harms','prob'],work:'Exam 1 Mon Sep 28',read:'Norcross 1998 · slides L14–L15'},
 {wk:7,dates:'Oct 5–9',title:'Hume on miracles & probability',topics:['bayes','prob'],work:'HW5 due Fri Oct 9 (key posted)',read:'Dawid & Gillies 1989 · slides L16–L18'},
-{wk:8,dates:'Oct 12–16',title:'Bayes & the Doomsday argument',topics:['bayes','doomsday'],work:'HW6 due Fri Oct 16',read:'Dawid & Gillies 1989 · Leslie 1996 pp. 187–205 · slide L19'},
+{wk:8,dates:'Oct 12–16',title:'Bayes & the Doomsday argument',topics:['bayes','doomsday'],work:'HW6 due Fri Oct 16',read:'Dawid & Gillies 1989 · Leslie 1996 pp. 187–205 · slides L19–L21 · HW6 key posted'},
 ];
 const FOCUS={bayes:2,doomsday:2,ev:2,harms:1.6,pascal:1.6,moral:1.6,qaly:1.6,te:1.6,collective:1.6}; // Debu, Oct 16: weakest = Bayes/Hume/Doomsday, EV & utility scales, arguments
-UNITS.push({wk:9,dates:'Oct 19–23',title:'Simulation argument & Boltzmann brains',topics:['sim','boltz'],work:'HW7 due Fri Oct 23 (Bayes problems)',read:'Bostrom 2003 · Dogramaci & Schoenfield 2024 · no slides posted yet'});
-Object.assign(FOCUS,{sim:1.6,boltz:2});
+UNITS.push({wk:9,dates:'Oct 19–23',title:'Simulation argument & Boltzmann brains',topics:['sim','boltz'],work:'HW7 due Fri Oct 23 (key is a handwritten scan)',read:'Bostrom 2003 · Dogramaci & Schoenfield 2024 · slides L22–L23'});
+UNITS.push({wk:10,dates:'Oct 26–30',title:'Fall break · Fine-tuning argument',topics:['fine','bayes'],work:'HW8 due Fri Oct 30 · Exam 2 Mon Nov 2',read:'White 2000 · no slides posted yet · continues Nov 4–6, after the exam'});
+Object.assign(FOCUS,{sim:1.6,boltz:2,fine:1.6});
 const FINAL={date:'Tue Dec 15',time:'1:30–4:00 pm',where:'regular classroom'}; // syllabus
 
 /* =========================================================
@@ -1011,6 +1149,7 @@ GL_EXTRA.push(
 ['boltz','Egocentric content','Evidence about your own here and now: "here is an apple," not "an apple exists somewhere."'],
 );
 
+GL_EXTRA.push(...GL10);
 const GLOSS=[...CARDS.map(c=>[c.t,c.term,c.def]),...GL_EXTRA].sort((a,b)=>a[1].localeCompare(b[1],'en',{sensitivity:'base'}));
 
 /* =========================================================
@@ -1039,7 +1178,7 @@ R.home=function(){
   $('#main').innerHTML=`<div class="stack fade">
   <section class="sheet"><h2>Choosing Wisely Gym</h2>
     <p class="lede">Your study base for PHIL 204 with Prof. Peeters. Each week is a unit with its lessons, quiz questions, calculation drills and short answers. Before an exam, open a week and press <b>Quiz prep</b>.</p>
-    <div class="key" style="margin-top:10px"><b>Exam 2: Mon Nov 2</b>${d>0?` (${d} days)`:''}, in class, per the syllabus and schedule. It covers weeks 6–9 plus whatever is taught Oct 28–30. Slide L14 says the class is "semi-cumulative [i.e. expected utility; setting utility scales based on preference]." The Exam 2 study guide isn't posted yet. Next topic: the schedule is blank after 10.23 (Oct 26 is fall break; Oct 28 and 30 have no topic yet). When it fills in, tell Claude <b>"add this week"</b> and a new unit appears here, with your progress kept.</div>
+    <div class="key" style="margin-top:10px"><b>Exam 2: Mon Nov 2</b>${d>0?` (${d} days)`:''}, in class. <b>Study guide is posted</b> (complete, 10.26). Techniques: expected value; probability, including Bayes with more than two branches; independence. Philosophy: miracles (Hume, the lottery case, Bayes), Doomsday (argument for doom soon, the self-indication assumption), the simulation argument (Bostrom's three possibilities, questions about his calculations), Boltzmann brains (what they are, the skeptical challenge, the Bayesian analysis). <b>Not on the guide:</b> Norcross and utility scales. The Exam 2 mock and "Exam 2" quiz scope now match the guide. Fine-tuning started Oct 28 and continues Nov 4–6, so it's not on the guide. When new material is added, tell Claude <b>"add this week"</b>.</div>
   </section>
   ${UNITS.slice().reverse().map(unitCard).join('')}
   <section class="sheet"><h3>Topic strength</h3>
@@ -1052,7 +1191,7 @@ R.home=function(){
     <li>Exam 1 study guide: technical questions "a lot like the HW problems"; calculator allowed, phones not.</li>
     <li>HW4 answer key, Q3: weight-2 artist should be 5.4 (key: 5.2); EU<sub>w1</sub> = 7.78 and EU<sub>w2</sub> = 6.64 (key: 8.44, 6.98). Recomputed in code.</li>
     <li>Oddie 1994 is a scanned PDF; that lesson is built from slides L5–L6. Doomsday, the simulation argument and Boltzmann brains have no slides yet; those lessons are from the readings (Leslie pp. 187–205, Bostrom 2003, Dogramaci &amp; Schoenfield 2024).</li>
-    <li>Homework in this course is AI-banned. Nothing here copies an unsubmitted homework set.</li></ul>
+    <li>Exam 2 study guide prints "Pr(A and B) = Pr(A)*Pr(A|B)"; the slides and keys use Pr(A)·Pr(B|A), which is correct.</li><li>HW6 key is posted (its header says "Homework 5"). HW7's key is a handwritten scan.</li><li>Homework in this course is AI-banned. Nothing here copies an unsubmitted homework set.</li></ul>
   </section></div>`;
 };
 
@@ -1231,9 +1370,9 @@ function renderQuiz(){
 /* ---------- EXAMS ---------- */
 const EXDEF={
  e2:{title:'Mock Exam 2',when:'Mon Nov 2',minutes:50,topics:SCOPES.e2.topics,
-   note:'New questions on the Exam 2 material (weeks 6–9 plus the cumulative expected-utility and utility-scale techniques). Calculations are auto-checked; for short answers you compare against the model answer and rubric and enter your own score. Calculator allowed. The real exam\'s length and point split aren\'t in the course materials; this uses 50 minutes and 50 points.',
-   parts:[{n:1,title:'Expected utility / utility scales',pts:8,type:'calc',gens:['util_indiff','util_solve','ev_insurance','ev_twoact','util_threshold']},
-     {n:2,title:'Probability',pts:8,type:'calc',gens:['prob_cards','prob_atleast','prob_seq','cond_prob','norcross']},
+   note:'New questions on the Exam 2 study guide (posted 10.26): expected value, probability and Bayes (including more than two branches), miracles, Doomsday and the self-indication assumption, the simulation argument, Boltzmann brains. Calculations are auto-checked; for short answers you compare against the model answer and rubric and enter your own score. Calculator allowed. The real exam\'s length and point split aren\'t in the course materials; this uses 50 minutes and 50 points.',
+   parts:[{n:1,title:'Expected value',pts:8,type:'calc',gens:['ev_twoact','ev_insurance','ev_raffle','ev_breakeven']},
+     {n:2,title:'Probability',pts:8,type:'calc',gens:['prob_cards','prob_atleast','prob_seq','cond_prob']},
      {n:3,title:'Bayes',pts:10,type:'calc',gens:['bayes_test','hume','doom','bayes_urn']},
      {n:4,title:'Concepts',pts:4,type:'mc',count:4},
      {n:5,title:'Argument in premise–conclusion form',pts:10,type:'sa',kinds:['pc']},
@@ -1247,7 +1386,7 @@ const EXDEF={
      {n:5,title:'Argument in premise–conclusion form',pts:10,type:'sa',kinds:['pc']},
      {n:6,title:'Objection + reply, or explanation',pts:10,type:'sa',kinds:['or','ex']}]},
 };
-EXDEF.e2.parts[1].gens.push('sim_frac'); EXDEF.e2.parts[2].gens.push('bb_bayes');
+EXDEF.e2.parts[1].gens.push('sim_frac'); EXDEF.e2.parts[2].gens.push('bb_bayes','bayes_multi','doom_ship','doom_br');
 function weightedPick(arr,topicOf){const w=arr.map(x=>{const s=S.stats[topicOf(x)]||{r:0,w:0};return ((s.w+1)/(s.r+1))*(FOCUS[topicOf(x)]||1);});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i];}return arr[arr.length-1];}
 function newAttempt(k){const E=EXDEF[k]; const items=E.parts.map(p=>{
   if(p.type==='calc'){const g=weightedPick(p.gens,x=>GENS[x].topic); return {g,topic:GENS[g].topic,P:GENS[g].gen(pick([2,2,3]))};}
@@ -1263,7 +1402,7 @@ R.exams=function(){
   <section class="sheet"><h2>Exams</h2><p class="lede">Timed practice in the course's format: technical questions like the homework, plus short written answers. Each attempt generates new questions, weighted toward your weak topics.</p></section>
   ${card('e2')}
   <section class="sheet stack" style="gap:8px"><div class="lessonhead"><h3>Final exam</h3><span class="src">${FINAL.date}, ${FINAL.time}, ${FINAL.where} (syllabus)${fd>0?` · ${fd} days`:''}</span></div>
-    <p class="small muted" style="margin:0">Waiting on the rest of the semester. The schedule is blank after Oct 23 and the final's study guide isn't posted. Once the remaining units are added, a cumulative mock final and a day-by-day plan will be built here, weighted toward your weak topics. Tell Claude when the study guide is up.</p></section>
+    <p class="small muted" style="margin:0">Waiting on the rest of the semester. The schedule is blank after Nov 6 and the final's study guide isn't posted. Once the remaining units are added, a cumulative mock final and a day-by-day plan will be built here, weighted toward your weak topics. Tell Claude when the study guide is up.</p></section>
   ${card('e1')}</div>`;
 };
 R.mock=function(k){k=EXDEF[k]?k:'e2'; R.mock.k=k; if(!S.exams[k]||!S.exams[k].items) newAttempt(k); renderExam(k);};
