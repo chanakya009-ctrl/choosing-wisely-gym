@@ -151,7 +151,7 @@ details summary{cursor:pointer;font-weight:600}
   <div class="wrap">
     <div class="brand">
       <h1>Choosing Wisely <b>Gym</b></h1>
-      <span class="chip" id="countdown">Exam 2 · Mon Nov 2</span>
+      <span class="chip" id="countdown">Final · Tue Dec 15</span>
     </div>
     <nav class="tabs" role="tablist" id="tabs">
       <button role="tab" data-tab="home">Home</button>
@@ -171,7 +171,7 @@ details summary{cursor:pointer;font-weight:600}
    CONTENT — drawn from the PHIL 204 Canvas materials
    (slides L1–L19, HW1–HW5 + keys, Exam 1 study guide, assigned readings)
    ========================================================= */
-const EXAM_DATE = "2026-11-02"; // syllabus + schedule: "11.02: Exam 2"
+const EXAM_DATE = "2026-12-15"; // syllabus + schedule: "11.02: Exam 2"
 const TOPICS = [
   {id:"pascal", name:"Pascal's Wager", exam:1},
   {id:"ev", name:"Expected value & utility scales", exam:0},
@@ -1079,6 +1079,135 @@ const GL10=[
 ['fine','Surprising vs improbable','An event is surprising when some not-wildly-improbable alternative hypothesis makes it much more probable. Reducing surprise isn\'t confirming.'],
 ];
 
+/* ===== Week 15 (Nov 30–Dec 7): Voting (Taylor 2008, slides L34–L36) ===== */
+TOPICS.push({id:"voting",name:"Voting & social choice",exam:3});
+TNAME.voting="Voting & social choice";
+SCOPES.all.topics.push("voting");
+SCOPES.e3={label:"Final (Exam 3)",topics:["voting","fine"]};
+
+/* --- voting engine: ballots = [{n, order:[names best→worst]}] --- */
+const VOTE={
+  firsts(B,alive){const c={};alive.forEach(a=>c[a]=0);B.forEach(b=>{const t=b.order.find(x=>alive.includes(x));c[t]+=b.n;});return c;},
+  lasts(B,alive){const c={};alive.forEach(a=>c[a]=0);B.forEach(b=>{const t=[...b.order].reverse().find(x=>alive.includes(x));c[t]+=b.n;});return c;},
+  top(c,max=true){const v=Object.values(c);const m=max?Math.max(...v):Math.min(...v);const w=Object.keys(c).filter(k=>c[k]===m);return {m,w,tie:w.length>1};},
+  total(B){return B.reduce((a,b)=>a+b.n,0);},
+  plurality(B,C){const c=VOTE.firsts(B,C);const t=VOTE.top(c);return {winner:t.w[0],tie:t.tie,log:[`First-place votes: ${C.map(x=>`${x} ${c[x]}`).join(", ")}`]};},
+  runoff(B,C,kind){let alive=[...C];const N=VOTE.total(B);const log=[];let tie=false;
+    while(true){const f=VOTE.firsts(B,alive);const t=VOTE.top(f);
+      if(t.m>N/2&&!t.tie){log.push(`Firsts: ${alive.map(x=>`${x} ${f[x]}`).join(", ")} → ${t.w[0]} has a majority (${t.m} of ${N})`);return {winner:t.w[0],tie,log};}
+      if(alive.length===1){return {winner:alive[0],tie,log};}
+      let out;
+      if(kind==="hare"){const lo=VOTE.top(f,false);if(lo.tie)tie=true;out=lo.w[0];log.push(`Firsts: ${alive.map(x=>`${x} ${f[x]}`).join(", ")}; no majority → eliminate ${out} (fewest firsts)`);}
+      else{const l=VOTE.lasts(B,alive);const hi=VOTE.top(l);if(hi.tie)tie=true;out=hi.w[0];log.push(`Firsts: ${alive.map(x=>`${x} ${f[x]}`).join(", ")}; no majority. Lasts: ${alive.map(x=>`${x} ${l[x]}`).join(", ")} → eliminate ${out} (most lasts)`);}
+      alive=alive.filter(x=>x!==out);}},
+  borda(B,C){const n=C.length;const s={};C.forEach(x=>s[x]=0);B.forEach(b=>b.order.forEach((x,i)=>s[x]+=b.n*(n-i)));const t=VOTE.top(s);return {winner:t.w[0],tie:t.tie,scores:s,log:[`Borda (n = ${n}: 1st = ${n} pts … last = 1 pt): ${C.map(x=>`${x} ${s[x]}`).join(", ")}`]};},
+  h2h(B,x,y){let a=0,b=0;B.forEach(bl=>{bl.order.indexOf(x)<bl.order.indexOf(y)?a+=bl.n:b+=bl.n;});return [a,b];},
+  condorcet(B,C){const log=[];let w=null;C.forEach(x=>{if(C.every(y=>y===x||(()=>{const [a,b]=VOTE.h2h(B,x,y);return a>b;})()))w=x;});
+    for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const [a,b]=VOTE.h2h(B,C[i],C[j]);log.push(`${C[i]} v ${C[j]}: ${a}–${b}`);}return {winner:w,log};},
+};
+const PERMS=a=>a.length<=1?[a]:a.flatMap((x,i)=>PERMS([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
+function scheduleHTML(B){const rows=B[0].order.length;return `<div class="tablewrap"><table class="dt"><thead><tr><th># voters</th>${B.map(b=>`<th>${b.n}</th>`).join("")}</tr></thead><tbody>${Array.from({length:rows},(_,r)=>`<tr><th>${["1st","2nd","3rd","4th","5th"][r]}</th>${B.map(b=>`<td>${b.order[r]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;}
+function randSchedule(C,types,maxN,needDisagree){
+  for(let tries=0;tries<4000;tries++){const ps=shuffle(PERMS(C)).slice(0,types);const B=ps.map(o=>({n:ri(1,maxN),order:o}));
+    const r={p:VOTE.plurality(B,C),h:VOTE.runoff(B,C,"hare"),c:VOTE.runoff(B,C,"coombs"),b:VOTE.borda(B,C)};
+    if(Object.values(r).some(x=>x.tie))continue;
+    if(needDisagree&&new Set([r.p.winner,r.h.winner,r.c.winner,r.b.winner]).size<2)continue;
+    return {B,r};}
+  return null;}
+const VNAMES=[["A","B","C","D"],["David","Millet","Picasso","Rothko"],["Sausage","Eggplant","Pineapple","Mushroom"]];
+
+GENS.voting_methods={topic:"voting",name:"Four voting methods",gen(L){
+  const names=pick(VNAMES); const C=names.slice(0,L===1?3:4); const S=randSchedule(C,L===1?3:4,L===3?15:10,L>=2);
+  const {B,r}=S;
+  const parts=[["Plurality",r.p],["Hare",r.h],["Coombs",r.c],["Borda count",r.b]].map(([lab,x])=>({label:`${lab} winner`,kind:"choice",options:C,answer:C.indexOf(x.winner)}));
+  if(L>=2) parts.push({label:`Borda score of ${r.b.winner}`,answer:r.b.scores[r.b.winner]});
+  return {prompt:`<p>Preference schedule (${VOTE.total(B)} voters, no ties on ballots):</p>`+scheduleHTML(B)+`<p class="small muted">Plurality: most 1st places. Hare: drop fewest 1st places until someone has a majority. Coombs: drop most last places until someone has a majority. Borda: n points for 1st, n−1 for 2nd, … 1 for last.</p>`,
+    parts,steps:[`Plurality: ${r.p.log[0]} → ${r.p.winner}`,...r.h.log.map(s=>`Hare: ${s}`),...r.c.log.map(s=>`Coombs: ${s}`),r.b.log[0]+` → ${r.b.winner}`,`Majority means more than half: more than ${VOTE.total(B)/2} of ${VOTE.total(B)}.`]};
+}};
+GENS.voting_condorcet={topic:"voting",name:"Head-to-head & Condorcet winner",gen(L){
+  const C=pick(VNAMES).slice(0,L===1?3:4); let B,cw;
+  for(let t=0;t<500;t++){B=shuffle(PERMS(C)).slice(0,L===1?3:4).map(o=>({n:ri(1,12),order:o}));if(VOTE.total(B)%2===0)B[0].n++;cw=VOTE.condorcet(B,C);if((L<3)===(cw.winner!==null)||Math.random()<.3)break;}
+  const [x,y]=shuffle(C).slice(0,2); const [a,b]=VOTE.h2h(B,x,y); const pl=VOTE.plurality(B,C);
+  const parts=[{label:`${x} vs ${y}: votes for ${x}`,answer:a,tol:0},{label:"Condorcet winner",kind:"choice",options:[...C,"No Condorcet winner"],answer:cw.winner?C.indexOf(cw.winner):C.length}];
+  if(L>=2&&!pl.tie) parts.push({label:"Does the plurality winner equal the Condorcet winner?",kind:"choice",options:["Yes","No (or there is no Condorcet winner)"],answer:cw.winner===pl.winner?0:1});
+  return {prompt:`<p>Preference schedule:</p>`+scheduleHTML(B),parts,steps:[`Head-to-head: count every voter who ranks X above Y, whatever their other rankings.`,...cw.log,cw.winner?`${cw.winner} beats everyone head-to-head → Condorcet winner.`:`Nobody beats every other candidate → no Condorcet winner (a cycle or a tie).`,`Plurality winner: ${pl.winner}${pl.tie?" (tie)":""}`]};
+}};
+GEN_IDS.push("voting_methods","voting_condorcet");
+
+LESSONS.voting={title:"Voting & social choice",topic:"voting",src:"11.30–12.07 · slides L34–L36 · Taylor 2008, Social Choice (scanned PDF: no readable text here, so this sheet is from the slides)",html:`
+<div class="sec"><h3>Key terms</h3><dl>
+<dt>Preference schedule</dt><dd>The collection of ballots: how many voters hold each full ranking.</dd>
+<dt>Majority vs plurality</dt><dd>Majority = more than half of the first-place votes. Plurality = more first places than anyone else.</dd>
+<dt>Plurality method</dt><dd>Most first-place votes wins.</dd>
+<dt>Hare rule</dt><dd>If someone has a majority, they win. If not, eliminate the candidate with the <b>fewest first-place</b> votes, move lower candidates up on the affected ballots, repeat.</dd>
+<dt>Coombs rule</dt><dd>Same, but eliminate the candidate with the <b>most last-place</b> votes.</dd>
+<dt>Borda count</dt><dd>With n candidates: n points per 1st place, n−1 per 2nd, … 1 per last. Highest total wins.</dd>
+<dt>Condorcet winner</dt><dd>A candidate who beats every other candidate head-to-head. There may be none.</dd>
+<dt>Strategic voting</dt><dd>Ranking candidates other than by your true preferences to avoid a worse outcome.</dd>
+<dt>Spoiler / clone / burying</dt><dd>Plurality: a candidate similar to the opposition helps you (spoiler). Borda: candidates similar to you help you (clones), and voters can "bury" a rival by ranking them last.</dd>
+<dt>Arrow's Theorem</dt><dd>No voting method respects all of a fairly reasonable set of fairness criteria (stated, not proved, in class).</dd></dl></div>
+<div class="sec"><h3>The four fairness criteria (study guide)</h3><ol>
+<li><b>Majority:</b> if a candidate gets a majority of first-place votes, they should win.</li>
+<li><b>Public Enemy:</b> if a candidate gets a majority of last-place votes, they should not win.</li>
+<li><b>Condorcet:</b> if a candidate beats every other candidate head-to-head, they should win.</li>
+<li><b>Monotonicity:</b> if x wins and ballots change only in x's favour, x should still win.</li></ol>
+<p><b>How to answer "does method M satisfy criterion K?" (L35):</b> to say <b>no</b>, one counterexample schedule is enough. To say <b>yes</b>, explain why no possible schedule could make M violate K.</p>
+${dtable(["Majority","Public Enemy","Condorcet","Monotonicity"],[["Plurality","YES","NO","NO","YES"],["Borda","NO","YES","NO","YES"],["Hare","YES","YES","NO","NO"]])}
+<p class="small muted">From slide L36. The guide also lists Coombs, and HW9 (due Mon Dec 7) asks about Coombs and how the Majority and Public Enemy criteria relate to Condorcet. Those answers are left out here until the HW9 key is posted, since homework in this course is AI-banned.</p></div>
+<div class="sec"><h3>Classic examples from the slides</h3><ol>
+<li><b>Paintings vote (L34):</b> 7 D>M>P>R, 5 M>P>R>D, 4 R>M>P>D, 3 P>R>D>M. Plurality → David; Hare → Rothko; Coombs → Millet; Borda → Millet (D 43, M 56, P 49, R 42). Four methods, three different winners.</li>
+<li><b>Plurality fails Public Enemy (2000 Florida, L35):</b> 48.838% (Gore) + 1.635% (Nader) = 50.473% ranked Bush last, a majority of last places, yet Bush won.</li>
+<li><b>Plurality fails Condorcet:</b> in the same data Gore beats Nader (97.685% to 1.635%) and Bush (50.473% to 48.847%) head-to-head, so Gore is the Condorcet winner but loses.</li>
+<li><b>Hare fails Monotonicity (L36):</b> 7 A>B>C, 8 B>C>A, 10 C>A>B, 4 A>C>B. Hare: B eliminated, C wins 18–11. Now the 4 A>C>B voters move C to the top (only C gains): 7 A>B>C, 8 B>C>A, 14 C>A>B. Hare: A eliminated, the 7 go to B, and B wins 15–14. Helping C made C lose.</li>
+<li><b>Borda and clones (L36):</b> 60 A>B, 40 B>A. A wins. If B's politically similar allies C and D also run (A's voters: A>B>C>D; B's voters: B>C>D>A), Borda gives A 60·4 + 40·1 = 280 and B 60·3 + 40·4 = 340, so B wins.</li></ol></div>
+<div class="sec"><h3>Common mistakes</h3><ul>
+<li>Checking for a majority only at the end. In Hare and Coombs, check before every elimination.</li>
+<li>Hare drops the fewest <i>first</i> places; Coombs drops the most <i>last</i> places. Don't swap them.</li>
+<li>Borda: 1st place is worth n points (4 with four candidates), not n−1.</li>
+<li>Head-to-head counts every voter, not just the ones who ranked either candidate first.</li>
+<li>Saying a method "satisfies" a criterion because one example worked. One example can only show a violation.</li></ul></div>
+<div class="sec"><h3>Worked example (paintings, Hare)</h3>
+<ol class="steps"><li>19 voters, so a majority needs 10. Firsts: D 7, M 5, R 4, P 3. No majority.</li><li>Eliminate Picasso (fewest firsts). His 3 ballots go to Rothko: D 7, M 5, R 7.</li><li>Still no majority. Eliminate Millet. His 5 ballots (M>P>R>D) go past Picasso to Rothko: R 12, D 7.</li><li>Rothko has 12 of 19 → Rothko wins.</li></ol></div>`};
+
+MCQ.push(
+{t:"voting",d:1,q:"What does the Public Enemy criterion say?",o:["A candidate with a majority of first places should win","A candidate with a majority of last places should not win","A candidate who beats everyone head-to-head should win","Helping the winner shouldn't make them lose"],a:1,e:"L35: if a candidate receives a majority of last-place votes, they should not win."},
+{t:"voting",d:1,q:"Hare vs Coombs: who gets eliminated each round?",o:["Hare: most last places; Coombs: fewest first places","Hare: fewest first places; Coombs: most last places","Both: fewest first places","Both: lowest Borda score"],a:1,e:"Slide L34. Both stop as soon as someone has a majority."},
+{t:"voting",d:1,q:"Which criteria does plurality satisfy, per slide L36?",o:["Majority and Monotonicity","Public Enemy and Condorcet","All four","Only Condorcet"],a:0,e:"Plurality: Majority YES, Public Enemy NO, Condorcet NO, Monotonicity YES."},
+{t:"voting",d:2,q:"In the 2000 Florida numbers, why is Gore the Condorcet winner?",o:["He had the most first places","He beats Nader 97.685–1.635 and Bush 50.473–48.847 head-to-head","He had a majority of first places","Nader dropped out"],a:1,e:"L35, assuming Nader voters ranked Gore over Bush. Plurality still picked Bush."},
+{t:"voting",d:2,q:"How do you show a voting method violates a criterion?",o:["Prove it fails in every election","Give one preference schedule where it picks a candidate the criterion rules out","Show it agrees with plurality","Compute Borda scores"],a:1,e:"L35: one counterexample is enough for a 'no'. A 'yes' needs an explanation of why no schedule could break it."},
+{t:"voting",d:2,q:"Which criterion does the Hare example with the 4 A>C>B voters switching to C violate?",o:["Majority","Public Enemy","Condorcet","Monotonicity"],a:3,e:"C was winning; ballots changed only in C's favour; then B won. That's a monotonicity failure (L36)."},
+{t:"voting",d:2,q:"Plurality's strategic-voting problem vs Borda's, per L36:",o:["Plurality: clones; Borda: spoilers","Plurality: spoilers (candidates like the opposition help you); Borda: clones (candidates like you help you)","Both: burying only","Neither has one"],a:1,e:"L36 summary slide. Hare blunts both: a clone of an eliminated candidate doesn't help, and ranking a spoiler first usually isn't a problem."},
+{t:"voting",d:3,q:"Borda with 4 candidates: a candidate is 1st on 5 ballots, 2nd on 11, 4th on 3. Score?",o:["53","56","60","19"],a:1,e:"5·4 + 11·3 + 3·1 = 20 + 33 + 3 = 56 (Millet in the paintings example)."},
+{t:"voting",d:1,q:"How many different strict ballots are possible with 4 candidates?",o:["4","16","24","12"],a:2,e:"4! = 4·3·2·1 = 24 (slide L34 lists all 24)."},
+{t:"voting",d:3,q:"What does Arrow's Theorem say, as stated in L34?",o:["Majority rule is always fair","No voting method respects all of a fairly reasonable set of fairness criteria","Borda is the fairest method","Every election has a Condorcet winner"],a:1,e:"Stated, not proved, in class."}
+);
+SA.push(
+{id:"sa_vote_pe",t:"voting",type:"ex",q:"Explain the Public Enemy criterion and show that the plurality method violates it (2–4 sentences, use an example).",
+ model:"The Public Enemy criterion says that if a candidate gets a majority of last-place votes, that candidate should not win. Plurality violates it because it only counts first places, so a candidate can top the plurality count while most voters rank them last. In Florida 2000, 48.838% (Gore voters) + 1.635% (Nader voters) = 50.473% ranked Bush last, a majority of last places, yet Bush won the plurality count. One counterexample is enough to show a violation.",
+ pts:["States the criterion correctly","Explains why plurality ignores last places","Gives a concrete counterexample (e.g. 2000 Florida numbers)","Notes one counterexample suffices (bonus)"]},
+{id:"sa_vote_mono",t:"voting",type:"or",q:"Show that the Hare method violates monotonicity, using a preference schedule.",
+ model:"Monotonicity: if x wins and the ballots change only in x's favour, x should still win.\nStraw poll: 7 A>B>C, 8 B>C>A, 10 C>A>B, 4 A>C>B (29 voters, majority 15). Firsts: A 11, B 8, C 10. B is eliminated and B's 8 go to C, so C wins 18–11.\nNow the 4 A>C>B voters move C to the top (only C gains): 7 A>B>C, 8 B>C>A, 14 C>A>B. Firsts: A 7, B 8, C 14. A is eliminated and A's 7 go to B, so B wins 15–14.\nC lost because it gained support, so Hare violates monotonicity.",
+ pts:["States monotonicity","Gives a schedule where x wins under Hare","Changes ballots only in x's favour","Shows x now loses with correct counts"]},
+{id:"sa_vote_compare",t:"voting",type:"ex",q:"Compare plurality, Borda and Hare on strategic voting (2–4 sentences).",
+ model:"Plurality invites strategic voting through spoiler candidates: a candidate similar to the opposition splits their vote and helps you, so voters abandon a favourite who can't win. Borda invites cloning (running candidates similar to you raises your relative score) and burying (ranking a rival last). Hare handles both better: a clone of a candidate who gets eliminated doesn't help, and ranking a spoiler first usually doesn't hurt, since their votes transfer. But Hare fails monotonicity.",
+ pts:["Plurality: spoilers","Borda: clones and/or burying","Hare: better against both, with the reason","Mentions a cost of Hare (monotonicity) (bonus)"]}
+);
+const GL15=[
+['voting','Preference schedule','The set of ballots: how many voters hold each full ranking.'],
+['voting','Plurality method','Most first-place votes wins.'],
+['voting','Hare rule','No majority → eliminate the fewest first places, transfer ballots, repeat.'],
+['voting','Coombs rule','No majority → eliminate the most last places, transfer ballots, repeat.'],
+['voting','Borda count','n points for 1st, n−1 for 2nd, … 1 for last; highest total wins.'],
+['voting','Majority criterion','A candidate with a majority of first-place votes should win.'],
+['voting','Public Enemy criterion','A candidate with a majority of last-place votes should not win.'],
+['voting','Condorcet criterion','A candidate who beats every other candidate head-to-head should win.'],
+['voting','Monotonicity criterion','If x wins and ballots change only in x\'s favour, x should still win.'],
+['voting','Condorcet winner','A candidate who beats every rival head-to-head. Not every election has one.'],
+['voting','Spoiler (plurality)','A candidate similar to your opponent splits their vote and helps you.'],
+['voting','Clones (Borda)','Running candidates similar to you raises your relative Borda score.'],
+['voting','Arrow\'s Theorem','No voting method respects all of a reasonable set of fairness criteria.'],
+];
+
 /* =========================================================
    UNITS (from the Canvas schedule page) + user focus weights
    ========================================================= */
@@ -1096,6 +1225,7 @@ const FOCUS={bayes:2,doomsday:2,ev:2,harms:1.6,pascal:1.6,moral:1.6,qaly:1.6,te:
 UNITS.push({wk:9,dates:'Oct 19–23',title:'Simulation argument & Boltzmann brains',topics:['sim','boltz'],work:'HW7 due Fri Oct 23 (key is a handwritten scan)',read:'Bostrom 2003 · Dogramaci & Schoenfield 2024 · slides L22–L23'});
 UNITS.push({wk:10,dates:'Oct 26–30',title:'Fall break · Fine-tuning argument',topics:['fine','bayes'],work:'HW8 due Fri Oct 30 · Exam 2 Mon Nov 2',read:'White 2000 · no slides posted yet · continues Nov 4–6, after the exam'});
 Object.assign(FOCUS,{sim:1.6,boltz:2,fine:1.6});
+UNITS.push({wk:15,dates:'Nov 30–Dec 7',title:'Voting & social choice',topics:['voting'],work:'HW9 due Mon Dec 7 · Final Tue Dec 15',read:'Taylor 2008 (scanned) · slides L34–L36'});
 const FINAL={date:'Tue Dec 15',time:'1:30–4:00 pm',where:'regular classroom'}; // syllabus
 
 /* =========================================================
@@ -1110,7 +1240,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hid
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function etToday(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 function daysTo(iso){const t=etToday();return Math.round((Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5);}
-(function(){const d=daysTo(EXAM_DATE);$('#countdown').textContent=d>1?`${d} days to Exam 2 · Mon Nov 2`:d===1?'Exam 2 tomorrow · Mon Nov 2':d===0?'Exam 2 today':'Exam 2 done · Final Tue Dec 15';})();
+(function(){const d=daysTo(EXAM_DATE);$('#countdown').textContent=d>1?`${d} days to the Final · Tue Dec 15`:d===1?'Final tomorrow · Tue Dec 15':d===0?'Final today':'Semester done';})();
 function topicStats(){return TOPICS.map(T=>{const s=S.stats[T.id]||{r:0,w:0};const tot=s.r+s.w;return {k:T.id,n:T.name,r:s.r,w:s.w,tot,pct:tot?Math.round(100*s.r/tot):null,weak:tot>=2&&s.r/tot<.7};});}
 
 /* =========================================================
@@ -1149,7 +1279,7 @@ GL_EXTRA.push(
 ['boltz','Egocentric content','Evidence about your own here and now: "here is an apple," not "an apple exists somewhere."'],
 );
 
-GL_EXTRA.push(...GL10);
+GL_EXTRA.push(...GL10,...GL15);
 const GLOSS=[...CARDS.map(c=>[c.t,c.term,c.def]),...GL_EXTRA].sort((a,b)=>a[1].localeCompare(b[1],'en',{sensitivity:'base'}));
 
 /* =========================================================
@@ -1178,7 +1308,7 @@ R.home=function(){
   $('#main').innerHTML=`<div class="stack fade">
   <section class="sheet"><h2>Choosing Wisely Gym</h2>
     <p class="lede">Your study base for PHIL 204 with Prof. Peeters. Each week is a unit with its lessons, quiz questions, calculation drills and short answers. Before an exam, open a week and press <b>Quiz prep</b>.</p>
-    <div class="key" style="margin-top:10px"><b>Exam 2: Mon Nov 2</b>${d>0?` (${d} days)`:''}, in class. <b>Study guide is posted</b> (complete, 10.26). Techniques: expected value; probability, including Bayes with more than two branches; independence. Philosophy: miracles (Hume, the lottery case, Bayes), Doomsday (argument for doom soon, the self-indication assumption), the simulation argument (Bostrom's three possibilities, questions about his calculations), Boltzmann brains (what they are, the skeptical challenge, the Bayesian analysis). <b>Not on the guide:</b> Norcross and utility scales. The Exam 2 mock and "Exam 2" quiz scope now match the guide. Fine-tuning started Oct 28 and continues Nov 4–6, so it's not on the guide. When new material is added, tell Claude <b>"add this week"</b>.</div>
+    <div class="key" style="margin-top:10px"><b>Final (Exam 3): Tue Dec 15, 1:30–4:00 pm</b>${d>0?` (${d} days)`:''}, regular classroom. The study guide is posted but <b>incomplete</b> (last updated 12.6). Techniques so far: voting procedures (Plurality, Hare, Coombs, Borda) and criteria (Majority, Public Enemy, Condorcet, Monotonicity). Philosophy: fine-tuning (Bayesian set-up, multiverse objection and inverse gambler's fallacy, selection effects), longtermism, statistics and the law. Not in the gym yet: Roberts on fine-tuning (Nov 4–6), longtermism (Nov 9–13), statistics and the law (Nov 16–20). Tell Claude <b>"add this week"</b> to add them.</div>
   </section>
   ${UNITS.slice().reverse().map(unitCard).join('')}
   <section class="sheet"><h3>Topic strength</h3>
@@ -1386,6 +1516,14 @@ const EXDEF={
      {n:5,title:'Argument in premise–conclusion form',pts:10,type:'sa',kinds:['pc']},
      {n:6,title:'Objection + reply, or explanation',pts:10,type:'sa',kinds:['or','ex']}]},
 };
+EXDEF.e3={title:'Mock Final (so far)',when:'Tue Dec 15',minutes:50,topics:SCOPES.e3.topics,
+   note:'Built from the incomplete Exam 3 study guide (12.6): voting procedures and criteria, plus fine-tuning. Longtermism and statistics and the law will be added when their units are. 50 minutes and 50 points is this gym\'s format, not the real exam\'s (2.5 hours).',
+   parts:[{n:1,title:'Voting procedures',pts:10,type:'calc',gens:['voting_methods']},
+     {n:2,title:'Head-to-head and Condorcet',pts:8,type:'calc',gens:['voting_condorcet']},
+     {n:3,title:'Fine-tuning: E vs E′',pts:8,type:'calc',gens:['fine_mu']},
+     {n:4,title:'Concepts',pts:4,type:'mc',count:4},
+     {n:5,title:'Argument in premise–conclusion form',pts:10,type:'sa',kinds:['pc','ex']},
+     {n:6,title:'Objection + reply, or explanation',pts:10,type:'sa',kinds:['or','ex']}]};
 EXDEF.e2.parts[1].gens.push('sim_frac'); EXDEF.e2.parts[2].gens.push('bb_bayes','bayes_multi','doom_ship','doom_br');
 function weightedPick(arr,topicOf){const w=arr.map(x=>{const s=S.stats[topicOf(x)]||{r:0,w:0};return ((s.w+1)/(s.r+1))*(FOCUS[topicOf(x)]||1);});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i];}return arr[arr.length-1];}
 function newAttempt(k){const E=EXDEF[k]; const items=E.parts.map(p=>{
@@ -1402,7 +1540,8 @@ R.exams=function(){
   <section class="sheet"><h2>Exams</h2><p class="lede">Timed practice in the course's format: technical questions like the homework, plus short written answers. Each attempt generates new questions, weighted toward your weak topics.</p></section>
   ${card('e2')}
   <section class="sheet stack" style="gap:8px"><div class="lessonhead"><h3>Final exam</h3><span class="src">${FINAL.date}, ${FINAL.time}, ${FINAL.where} (syllabus)${fd>0?` · ${fd} days`:''}</span></div>
-    <p class="small muted" style="margin:0">Waiting on the rest of the semester. The schedule is blank after Nov 6 and the final's study guide isn't posted. Once the remaining units are added, a cumulative mock final and a day-by-day plan will be built here, weighted toward your weak topics. Tell Claude when the study guide is up.</p></section>
+    <p class="small muted" style="margin:0">Study guide posted 12.6 but marked incomplete: voting, fine-tuning, longtermism, statistics and the law. The mock below covers what's in the gym so far.</p></section>
+  ${card('e3')}
   ${card('e1')}</div>`;
 };
 R.mock=function(k){k=EXDEF[k]?k:'e2'; R.mock.k=k; if(!S.exams[k]||!S.exams[k].items) newAttempt(k); renderExam(k);};
