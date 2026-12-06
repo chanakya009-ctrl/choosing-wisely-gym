@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Choosing Wisely Gym</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,7 +171,7 @@ details summary{cursor:pointer;font-weight:600}
    CONTENT — drawn from the PHIL 204 Canvas materials
    (slides L1–L19, HW1–HW5 + keys, Exam 1 study guide, assigned readings)
    ========================================================= */
-const EXAM_DATE = "2026-12-15"; // syllabus + schedule: "11.02: Exam 2"
+const EXAM_DATE = "2026-12-15"; // Final (Exam 3), Tue Dec 15
 const TOPICS = [
   {id:"pascal", name:"Pascal's Wager", exam:1},
   {id:"ev", name:"Expected value & utility scales", exam:0},
@@ -1079,12 +1079,382 @@ const GL10=[
 ['fine','Surprising vs improbable','An event is surprising when some not-wildly-improbable alternative hypothesis makes it much more probable. Reducing surprise isn\'t confirming.'],
 ];
 
-/* ===== Week 15 (Nov 30–Dec 7): Voting (Taylor 2008, slides L34–L36) ===== */
-TOPICS.push({id:"voting",name:"Voting & social choice",exam:3});
-TNAME.voting="Voting & social choice";
-SCOPES.all.topics.push("voting");
-SCOPES.e3={label:"Final (Exam 3)",topics:["voting","fine"]};
+/* =========================================================
+   UNITS (from the Canvas schedule page) + user focus weights
+   ========================================================= */
+const UNITS=[
+{wk:1,dates:'Aug 24–28',title:"Pascal's Wager: dominance & expected value",topics:['pascal','ev'],work:'HW1 posted (due Fri Sep 4)',read:'Jackson 2021 · Hájek 2003 §1–3, §4.2 · slides L1–L3'},
+{wk:2,dates:'Aug 31–Sep 4',title:'Utility scales & moral uncertainty',topics:['ev','moral'],work:'HW1 due Fri Sep 4',read:'Oddie 1994 · slides L4–L6'},
+{wk:3,dates:'Sep 9–11',title:'QALY',topics:['qaly','ev'],work:'HW2 due Fri Sep 11 (key posted)',read:'Singer et al. 1995 · slides L6–L8'},
+{wk:4,dates:'Sep 14–18',title:'QALY objections & transformative experience',topics:['qaly','te'],work:'HW3 due Fri Sep 18 (key posted)',read:'Singer et al. 1995 · Pettigrew 2015 · slides L8–L10'},
+{wk:5,dates:'Sep 22–25',title:'Collective action',topics:['collective','te'],work:'HW4 due Fri Sep 25 (key posted, Q3 has errors)',read:'Kagan 2011 · slides L11–L13 · Exam 1 study guide'},
+{wk:6,dates:'Sep 28–Oct 2',title:'Exam 1 · Adding harms',topics:['harms','prob'],work:'Exam 1 Mon Sep 28',read:'Norcross 1998 · slides L14–L15'},
+{wk:7,dates:'Oct 5–9',title:'Hume on miracles & probability',topics:['bayes','prob'],work:'HW5 due Fri Oct 9 (key posted)',read:'Dawid & Gillies 1989 · slides L16–L18'},
+{wk:8,dates:'Oct 12–16',title:'Bayes & the Doomsday argument',topics:['bayes','doomsday'],work:'HW6 due Fri Oct 16',read:'Dawid & Gillies 1989 · Leslie 1996 pp. 187–205 · slides L19–L21 · HW6 key posted'},
+];
+const FOCUS={bayes:2,doomsday:2,ev:2,harms:1.6,pascal:1.6,moral:1.6,qaly:1.6,te:1.6,collective:1.6}; // Debu, Oct 16: weakest = Bayes/Hume/Doomsday, EV & utility scales, arguments
+UNITS.push({wk:9,dates:'Oct 19–23',title:'Simulation argument & Boltzmann brains',topics:['sim','boltz'],work:'HW7 due Fri Oct 23 (key is a handwritten scan)',read:'Bostrom 2003 · Dogramaci & Schoenfield 2024 · slides L22–L23'});
+UNITS.push({wk:10,dates:'Oct 26–30',title:'Fall break · Fine-tuning argument',topics:['fine','bayes'],work:'HW8 due Fri Oct 30 · Exam 2 Mon Nov 2',read:'White 2000 · no slides posted yet · continues Nov 4–6, after the exam'});
+Object.assign(FOCUS,{sim:1.6,boltz:2,fine:1.6});
 
+/* ===== Week 11 (Nov 4–6): fine-tuning, Roberts · Week 12 (Nov 9–13): longtermism · added Nov 8 ===== */
+TOPICS.push({id:"lt",name:"Longtermism (Greaves & MacAskill)",exam:3}); TNAME.lt="Longtermism (Greaves & MacAskill)"; SCOPES.all.topics.push("lt");
+const sci=x=>{if(!isFinite(x))return String(x);if(x===0)return "0";const e=Math.floor(Math.log10(Math.abs(x)));if(e>=-3&&e<6)return fp(x);const m=x/Math.pow(10,e);return (Math.abs(m-Math.round(m))<1e-9?String(Math.round(m)):m.toFixed(2).replace(/0+$/,'').replace(/\.$/,''))+"e"+e;};
+LESSONS.fine.src="10.28–11.06 · White 2000 · Roberts 2012, Fine-tuning and the infrared bull's-eye · no slides posted";
+LESSONS.fine.title="Fine-tuning (White, Roberts)"; TNAME.fine="Fine-tuning (White, Roberts)";
+LESSONS.fine.html=LESSONS.fine.html.replace('<div class="sec"><h3>Common mistakes</h3>',`<div class="sec"><h3>Roberts 2012: the design argument, reformalized (Nov 4–6)</h3>
+<p class="small muted">No slides were posted for Nov 4–6. This section is built from Roberts' own summary of the paper and the analogy in its title; check the details against the PDF on the schedule page.</p>
+<p>White asks whether fine-tuning confirms <b>many universes</b>. Roberts asks whether it confirms <b>design (D)</b>, and argues the standard way of setting that up is wrong.</p>
+<div class="formula">Standard version:   evidence E = L ("life exists")          D confirmed iff Pr(L | D) > Pr(L | ¬D)
+Roberts' version:   background K includes L ("life exists")
+                    evidence E = FTR ("life REQUIRES fine-tuning": the life-permitting range of constants is tiny)
+                    D confirmed iff Pr(FTR | D & L) > Pr(FTR | ¬D & L)</div>
+<p><b>Why the likelihoods differ:</b> without a designer, <i>given that life exists</i>, it's far more likely that life exists because the laws allow it over a wide range of constants. Learning that the range is tiny is surprising on chance. A designer who wanted life could aim at a narrow target, so FTR isn't surprising on D.</p>
+<p><b>The infrared bull's-eye:</b> you already know where the arrow hit the wall (like knowing life exists). Then infrared goggles reveal a tiny bull's-eye, invisible before, with the arrow in its centre (like learning life needed fine-tuning). That discovery is evidence the archer was aiming, even though you knew where the arrow landed all along.</p>
+<p><b>Objections Roberts says his version avoids:</b></p><ol>
+<li><b>Observation selection effects:</b> we could only ever observe a life-permitting universe, so L can't be evidence. On Roberts' version L isn't the evidence; it's background.</li>
+<li><b>Old evidence:</b> we've always known life exists, so how can it confirm anything? FTR was learned recently, from physics.</li>
+<li><b>Non-normalizable measures:</b> constants could take infinitely many values, so "the probability of the life-permitting range" may be undefined (McGrew et al.).</li>
+<li><b>Monton's objection.</b></li></ol>
+<p class="small">Contrast with White: White's E is "our universe is life-permitting" and his hypothesis is M. Roberts treats that fact as known and uses FTR as the evidence for D.</p></div>
+<div class="sec"><h3>Common mistakes</h3>`);
+LESSONS.fine.html=LESSONS.fine.html.replace('<li>Confusing "less surprising" with "more probable."</li>','<li>Confusing "less surprising" with "more probable."</li><li>Roberts: writing L as the evidence. On his version L is background and FTR is the evidence.</li>');
+
+LESSONS.lt={title:"Longtermism (Greaves & MacAskill)", topic:"lt", src:"11.09–11.13 · Greaves & MacAskill 2021, The Case for Strong Longtermism (GPI Working Paper 5-2021) · no slides posted yet: built from the paper", html:`
+<div class="sec"><h3>Key terms</h3><dl>
+<dt>Far future</dt><dd>Everything from about 100 years after the decision onward.</dd>
+<dt>Axiological strong longtermism (ASL)</dt><dd>In the most important decision situations facing agents today, (i) every option that is near-best overall is near-best for the far future, and (ii) every option that is near-best overall delivers much larger benefits in the far future than in the near future.</dd>
+<dt>Deontic strong longtermism (DSL)</dt><dd>In those same situations, one <i>ought</i> to choose an option that is near-best for the far future and delivers much larger far-future than near-future benefits.</dd>
+<dt>Ex ante</dt><dd>Judged on the information available when you decide (e.g. expected value), not on how things actually turn out.</dd>
+<dt>Persistent state</dt><dd>A state the world, once in it, is expected to stay in for an extremely long time. Extinction is one; a lasting bad political lock-in is another.</dd>
+<dt>Washing out</dt><dd>The hypothesis that the differences your options make fade over time, so near-term effects dominate. G&M: true of many everyday choices, false of the most important ones.</dd>
+<dt>Cluelessness</dt><dd>The worry that we can't predict or even estimate the far-future effects of our actions.</dd>
+<dt>Fanaticism</dt><dd>Letting tiny probabilities of enormous payoffs decide everything (compare Pascal's Wager).</dd></dl></div>
+<div class="sec"><h3>The argument</h3>
+<p><b>Step 1: the future is vast in expectation.</b></p>
+${dtable(["Future lives"],[["Main estimate","10²⁴"],["Low estimate","10¹⁸"],["Restricted (Earth-bound, mammal-like only)","10¹⁴"]])}
+<p class="small">The main estimate comes from small credences in spreading through the Solar System or the Milky Way (up to 10³⁶ biological lives). Even a 0.01% credence in Milky Way settlement contributes at least 10³².</p>
+<p><b>Step 2: some options shift far-future value at non-negligible probability per dollar.</b></p>
+<div class="formula">Expected future lives saved  =  (absolute reduction in extinction risk) × (expected number of future lives)
+Lives per $100               =  Δp × N × 100 / cost
+Short-termist benchmark (GiveWell bednets): ≈ $4,000 per life saved  →  0.025 lives per $100</div>
+${dtable(["Main (10²⁴)","Low (10¹⁸)","Restricted (10¹⁴)"],[["Asteroid detection (further work)","300,000","0.3","0.00003"],["Pandemic preparedness","200 million","200","0.02"],["AI safety ($1 bn, ≥ 0.001% absolute risk cut)","1 trillion","1 million","100"],["Bednets (benchmark)","0.025","0.025","0.025"]])}
+<p class="small">Expected lives per $100. AI safety beats bednets even on the restricted estimate; asteroids and pandemics beat them on the main and low estimates only.</p>
+<div class="prem">(1) The expected number of future lives is enormous (at least 10¹⁴; main estimate 10²⁴).<br>(2) Some options available today can, ex ante, change the probability of ending up in a better persistent state (e.g. avoiding premature extinction, steering AI) by non-negligible amounts per dollar.<br>(3) So those options' expected far-future benefits per dollar vastly exceed the best near-term benefits (bednets: 0.025 lives per $100).<br>(C) ASL: in the most important decisions, every near-best option is near-best for the far future, and its far-future benefits dwarf its near-future ones.</div>
+<p><b>From ASL to DSL: the stakes-sensitivity argument.</b></p>
+<div class="prem">(P1) When the axiological stakes are very high, there are no serious side-constraints, and personal prerogatives are comparatively minor, one ought to choose a near-best option.<br>(P2) In the most important decision situations facing agents today, all three conditions hold.<br>(C) So in those situations one ought to choose a near-best option, which (by ASL) means a near-best option for the far future: DSL.</div></div>
+<div class="sec"><h3>Robustness (section 6)</h3><ul>
+<li><b>Zero pure time preference is near-essential.</b> Any positive discount rate on future wellbeing breaks the argument.</li>
+<li><b>Risk aversion</b> strengthens the case for reducing catastrophic risk.</li>
+<li><b>Person-affecting population ethics</b> may say extinction isn't bad, but the AI lock-in case still works, because a large population exists either way.</li>
+<li><b>Even if the future's expected value is negative,</b> the AI case still works (make the future better rather than longer).</li></ul></div>
+<div class="sec"><h3>Objections and replies</h3><ol>
+<li><b>Washing out / simple cluelessness:</b> every act has unpredictable ripple effects. Reply: for trivial choices those effects roughly cancel out in expectation. Funding AI safety has an <i>intended</i>, foreseeable far-future effect, so it doesn't cancel.</li>
+<li><b>Complex cluelessness (conscious unawareness, arbitrariness, imprecision):</b> we don't even know the possibilities. Replies: coarse-grained models are normal decision-making under incomplete information; add a "catch-all" state; and the argument only needs a <i>lower bound</i>. Credences extreme enough to defeat it (e.g. AI safety at 0.001 lives per $100) are unreasonable.</li>
+<li><b>Fanaticism:</b> this is Pascal's Wager again. Replies: at the level of society the probabilities aren't tiny (about 1 in 100,000 for the AI intervention); people sensibly act on one-in-a-million risks (cycling 35 miles, driving 500 miles); and any non-fanatical theory must be "timid," which brings implausible risk aversion (Beckstead & Thomas). Concession: for one individual's $10,000 the probabilities get very small (about 1 in 10 billion).</li>
+<li><b>Deontic objections</b> (non-aggregation, non-identity, demandingness): rejecting aggregation "risks proving too much" (enlisting in WWII, voting, protest, carbon footprints); the non-identity view would undermine duties about climate change; demandingness is left open, but society is nowhere near any plausible cap. G&M reject justifying atrocities for long-term gains.</li></ol></div>
+<div class="sec"><h3>Links to earlier topics</h3><ul>
+<li><b>Pascal's Wager:</b> huge payoffs times small probabilities. Here the payoffs are finite but astronomically large, and G&M argue the probabilities aren't Pascalian.</li>
+<li><b>Expected value</b> runs the whole argument (ex ante, per dollar).</li>
+<li><b>Doomsday:</b> if Doom Soon were likely, the expected size of the future would shrink.</li></ul></div>
+<div class="sec"><h3>Common mistakes</h3><ul>
+<li>Thinking longtermism is only about extinction. Any shift between persistent states counts (AI lock-in, institutions).</li>
+<li>Mixing up ASL (what's <i>best</i>) and DSL (what you <i>ought</i> to do). DSL needs the extra stakes-sensitivity premises.</li>
+<li>Forgetting the argument is <b>ex ante</b>: it's about expected value now, not guaranteed outcomes.</li>
+<li>Per-dollar slips: lives per $100 = Δp × N × 100 / cost.</li>
+<li>Treating a positive discount rate as harmless. It breaks the argument.</li></ul></div>
+<div class="sec"><h3>Worked example (the paper's AI case)</h3>
+<ol class="steps"><li>$1 billion cuts the risk of AI catastrophe by at least 0.001% = 10⁻⁵ (absolute).</li><li>Main estimate: 10⁻⁵ × 10²⁴ = 10¹⁹ expected lives for $10⁹.</li><li>Per $100: 10¹⁹ × 100 / 10⁹ = 10¹² = one trillion lives.</li><li>Restricted: 10⁻⁵ × 10¹⁴ × 100 / 10⁹ = 100 lives per $100, still 4,000 times bednets' 0.025.</li></ol></div>`};
+
+GENS.lt_ev={topic:"lt", name:"Longtermist EV per $100", gen(L){
+  const sc=pick([{n:"AI safety research",c:1e9,dp:1e-5},{n:"pandemic preparedness",c:2.5e11,dp:4.5e-7},{n:"asteroid detection",c:1.2e9,dp:3.6e-12},{n:"a new institution for future generations (made-up numbers)",c:1e10,dp:1e-6}]);
+  const N=pick([1e14,1e18,1e24]); const lives=sc.dp*N, per=lives*100/sc.c, beats=per>0.025;
+  const parts=[{label:"Expected future lives saved",answer:lives,tol:lives*.01},{label:"Expected lives per $100",answer:per,tol:per*.01},{label:"Beats bednets (0.025 lives per $100)?",kind:"choice",options:["Yes","No"],answer:beats?0:1}];
+  const steps=[`Expected lives = Δp × N = ${sci(sc.dp)} × ${sci(N)} = ${sci(lives)}`,`Per $100 = ${sci(lives)} × 100 / ${sci(sc.c)} = ${sci(per)}`,`Bednets: $4,000 per life → 0.025 per $100. ${beats?"Beats it":"Doesn't beat it"} on this estimate of N.`];
+  if(L===3){const d=1e4; const pi=sc.dp*d/sc.c; parts.push({label:"Your $10,000 share: absolute risk reduction",answer:pi,tol:pi*.01}); steps.push(`$10,000 is ${sci(d/sc.c)} of the budget → Δp = ${sci(pi)}. Tiny individual probabilities are where the fanaticism worry bites hardest (G&M §8).`);}
+  return {prompt:`Spending $${sc.c.toLocaleString("en-US")} on ${sc.n} cuts the absolute probability of premature extinction by ${sci(sc.dp)}. Assume ${sci(N)} expected future lives.${L===3?" Use scientific notation like 1e12.":""}`,parts,steps};
+}};
+GENS.fine_rob={topic:"fine", name:"Roberts: does FTR confirm design?", gen(L){
+  const p=pick([.01,.1,.3,.5]), a=pick([.5,.8,1]), b=pick([.001,.01,.05]); const post=p*a/(p*a+(1-p)*b);
+  const parts=[{label:"Bayes factor Pr(FTR|D&L) / Pr(FTR|¬D&L)",answer:a/b},{label:"Pr(D | FTR & L)",answer:post}];
+  const steps=[`Bayes factor = ${a} / ${b} = ${f(a/b)}: FTR is ${f(a/b)} times more likely given design (life is background).`,`Pr(D|FTR&L) = ${p}(${a}) / [${p}(${a}) + ${f(1-p)}(${b})] = ${fp(post)}`];
+  if(L>=2) parts.push({label:"Does FTR confirm D?",kind:"choice",options:["Yes","No"],answer:a>b?0:1}), steps.push(`Pr(FTR|D&L) ${a>b?">":"≤"} Pr(FTR|¬D&L), so ${a>b?"yes, it confirms D":"no"}.`);
+  return {prompt:`Roberts' setup: life existing (L) is background knowledge. Prior Pr(D) = ${p}. Pr(FTR | D & L) = ${a}; Pr(FTR | ¬D & L) = ${b}, where FTR = "life requires fine-tuning."`,parts,steps};
+}};
+GEN_IDS.push("lt_ev","fine_rob");
+
+MCQ.push(
+{t:"lt",d:1,q:"Greaves & MacAskill's 'far future' starts about…",o:["10 years after the decision","100 years after the decision","1,000 years after the decision","after human extinction"],a:1,e:"The far future is everything from roughly 100 years after the point of decision."},
+{t:"lt",d:1,q:"Axiological strong longtermism (ASL) is a claim about…",o:["what you ought to do","which options are best","whether the future is good","how to discount the future"],a:1,e:"ASL is about value (near-best options are near-best for the far future). DSL is the 'ought' claim."},
+{t:"lt",d:2,q:"What is G&M's main estimate of the expected number of future lives?",o:["10¹⁰","10¹⁴","10²⁴","Infinite"],a:2,e:"Main 10²⁴, low 10¹⁸, restricted (Earth-bound) 10¹⁴. Finite: unlike Pascal, nothing is infinite."},
+{t:"lt",d:2,q:"Bednets save a life for about $4,000. How many expected lives per $100 is that?",o:["0.25","0.025","2.5","0.0025"],a:1,e:"100 / 4,000 = 0.025. This is the short-termist benchmark."},
+{t:"lt",d:2,q:"Which assumption do G&M call near-essential?",o:["Utilitarianism","A positive pure discount rate","A zero rate of pure time preference","That the future is good on balance"],a:2,e:"Any positive pure discount rate breaks the argument. Risk aversion and negative-future worries don't."},
+{t:"lt",d:3,q:"Simple cluelessness says every act has unpredictable far-future ripples. G&M's reply?",o:["Ripples don't exist","For trivial acts they cancel out in expectation; AI safety funding has an intended, foreseeable effect","We should ignore the far future","Use a high discount rate"],a:1,e:"Ripple effects of trivial choices wash out in expectation. Targeted interventions aim at a specific far-future effect."},
+{t:"lt",d:3,q:"Why do G&M deny that longtermism is fanatical?",o:["The payoffs are infinite","At the level of society the probabilities aren't tiny (≈1 in 100,000), and people sensibly act on 1-in-a-million risks","They accept fanaticism without reply","Expected value doesn't apply"],a:1,e:"They concede probabilities get tiny for one individual's donation (≈1 in 10 billion), and argue non-fanatical theories must be 'timid'."},
+{t:"lt",d:3,q:"The stakes-sensitivity argument takes you from…",o:["ASL to DSL","DSL to ASL","Pascal to longtermism","washing out to cluelessness"],a:0,e:"P1: very high stakes + no serious side-constraints + minor prerogatives → ought to choose a near-best option. With ASL, that gives DSL."},
+{t:"fine",d:1,q:"On Roberts' formalization, what is the EVIDENCE for design?",o:["That life exists","That life requires fine-tuning (FTR)","That there are many universes","That we observe our universe"],a:1,e:"Life existing is background knowledge; FTR is the evidence."},
+{t:"fine",d:2,q:"Why is 'life exists' a poor choice of evidence, according to the objections Roberts discusses?",o:["It's false","Observation selection (we couldn't observe otherwise) and old evidence (we always knew it)","It's too specific","It confirms the multiverse"],a:1,e:"Treating L as background sidesteps both. Roberts says his version also avoids the non-normalizability problem and Monton's objection."},
+{t:"fine",d:3,q:"In the infrared bull's-eye analogy, what plays the role of learning FTR?",o:["Seeing where the arrow hit","Discovering, with infrared goggles, a tiny bull's-eye around where the arrow already was","Firing more arrows","Learning there are many archers"],a:1,e:"You knew where it landed (L); learning it's dead centre of a tiny target (FTR) is evidence of aiming (D)."}
+);
+
+SA.push(
+{id:"sa_lt_pc",t:"lt",type:"pc",q:"State Greaves & MacAskill's argument for axiological strong longtermism in premise–conclusion form, using at least one of their numbers.",
+ model:"(1) The expected number of future lives is enormous: at least 10¹⁴ even restricted to Earth, with a main estimate of 10²⁴.\n(2) Some options today can, ex ante, change the probability of ending up in a better persistent state, e.g. avoiding extinction or AI lock-in, by non-negligible amounts. $1 billion on AI safety cuts the risk by at least 0.001%.\n(3) So their expected far-future benefit per dollar vastly exceeds the best near-term option: about one trillion lives per $100 on the main estimate (100 even on the restricted one) vs 0.025 for bednets.\n(C) ASL: in the most important decisions, every near-best option is near-best for the far future, with far-future benefits much larger than near-future ones.",
+ pts:["Size of the future (with an estimate)","Tractability: options that shift persistent states ex ante","Comparison with a near-term benchmark (bednets 0.025/$100)","Conclusion stated as ASL (near-best overall = near-best for far future)"]},
+{id:"sa_lt_clue",t:"lt",type:"or",q:"Give the cluelessness (washing-out) objection to strong longtermism and G&M's replies.",
+ model:"Objection: we can't foresee the far-future effects of our actions. Every act sets off unpredictable ripples, so far-future considerations can't guide choice and near-term effects should decide.\nReplies: (1) Simple cluelessness: for trivial choices the ripples roughly cancel out in expectation, but interventions like AI safety funding aim at an intended, foreseeable far-future effect, so they don't wash out. (2) Complex cluelessness: unknown possibilities can be handled with coarse models or a 'catch-all' state, as in any decision with incomplete information. (3) The argument only needs a lower bound on the benefit, and credences extreme enough to defeat it (e.g. 0.001 lives per $100 for AI safety) are unreasonable.",
+ pts:["States the objection (unpredictable / washing-out effects)","Simple cluelessness: ripples cancel; targeted interventions don't","Complex cluelessness reply (coarse models / catch-all)","Lower-bound point / extreme credences unreasonable"]},
+{id:"sa_lt_fan",t:"lt",type:"or",q:"Is strong longtermism just Pascal's Wager again? Give the fanaticism objection and G&M's reply, and say where it is weakest.",
+ model:"Objection: like Pascal's Wager, longtermism lets tiny probabilities of astronomically large payoffs swamp everything, which is fanatical.\nReplies: unlike Pascal the payoffs are finite. At the level of society the probabilities aren't extreme, about 1 in 100,000 for the AI intervention, and people sensibly act on one-in-a-million risks (cycling 35 miles, driving 500 miles). Theories that avoid fanaticism must be 'timid', which gives implausible risk aversion (Beckstead & Thomas).\nWeakest point: for one individual's $10,000 the probability of making a difference is about 1 in 10 billion. G&M say they trust intuitions about society-level cases more than intuitions about very low probabilities.",
+ pts:["States the fanaticism objection (Pascal comparison)","Finite payoffs / society-level probabilities not tiny","Everyday one-in-a-million risks or the timidity argument","Notes the individual-level weakness (≈1 in 10 billion)"]},
+{id:"sa_fine_rob",t:"fine",type:"ex",q:"Explain Roberts' reformalization of the fine-tuning argument for design and the infrared bull's-eye analogy.",
+ model:"The standard version uses 'life exists' (L) as the evidence for design, which invites the observation selection objection (we couldn't observe anything else) and the old-evidence problem. Roberts puts L in the background and uses FTR, 'life requires fine-tuning', as the evidence: D is confirmed iff Pr(FTR | D & L) > Pr(FTR | ¬D & L). Given life, chance makes it more likely that life is possible over a wide range of constants; a designer could aim at a narrow range. Analogy: you know where the arrow hit (L), then infrared goggles reveal a tiny bull's-eye around it (FTR), which is evidence the archer aimed.",
+ pts:["Standard version: L as evidence, and its problems","Roberts: L as background, FTR as evidence (likelihood comparison)","Why the likelihoods differ (chance vs design)","The bull's-eye analogy mapped correctly"]}
+);
+
+GL10.push(
+['lt','Axiological strong longtermism (ASL)','In the most important decisions today, every near-best option is near-best for the far future and delivers much more benefit there than in the near future.'],
+['lt','Deontic strong longtermism (DSL)','In those decisions, one ought to choose an option that is near-best for the far future.'],
+['lt','Far future','Everything from about 100 years after the decision onward.'],
+['lt','Persistent state','A state the world is expected to stay in for an extremely long time once it enters it (e.g. extinction).'],
+['lt','Washing out','The hypothesis that the differences your options make fade over time, so near-term effects dominate.'],
+['lt','Cluelessness','The worry that we can\'t predict or estimate the far-future effects of our actions (simple vs complex).'],
+['lt','Fanaticism','Letting tiny probabilities of enormous payoffs decide everything.'],
+['lt','Stakes-sensitivity argument','Very high stakes + no serious side-constraints + minor prerogatives → you ought to pick a near-best option. Gets DSL from ASL.'],
+['fine','FTR (Roberts)','"Life requires fine-tuning": the evidence in Roberts\' version; life existing is background.']
+);
+
+UNITS.push({wk:11,dates:'Nov 2–6',title:'Exam 2 · Fine-tuning (Roberts)',topics:['fine','bayes'],work:'Exam 2 Mon Nov 2 · Exam 3 (final) Tue Dec 15',read:'Roberts 2012, Fine-tuning and the infrared bull\'s-eye · no slides posted'});
+UNITS.push({wk:12,dates:'Nov 9–13',title:'Longtermism',topics:['lt','ev'],work:'Statistics and the Law starts Mon Nov 16',read:'Greaves & MacAskill 2021, The Case for Strong Longtermism · no slides posted yet'});
+Object.assign(FOCUS,{lt:1.6});
+
+/* ===== Week 13 (Nov 16–20): Statistics and the Law, Thomson · added Dec 1 ===== */
+TOPICS.push({id:"law",name:"Statistics and the Law (Thomson)",exam:3}); TNAME.law="Statistics and the Law (Thomson)"; SCOPES.all.topics.push("law");
+LESSONS.law={title:"Statistics and the Law (Thomson)", topic:"law", src:"11.16–11.20 · Thomson 1986, Liability and Individualized Evidence, Law and Contemporary Problems 49(3), pp. 199–219 · no slides posted: built from the reading", html:`
+<div class="sec"><h3>Key terms</h3><dl>
+<dt>Statistical ("mathematical chances") evidence</dt><dd>Evidence that only tells you the proportion of cases like this one in which the defendant was responsible, e.g. 6 of 10 cabs in town were Red Cab's.</dd>
+<dt>Individualized evidence</dt><dd>Thomson's definition: evidence that is appropriately <b>causally connected</b> with the (putative) fact that the defendant caused the harm.</dd>
+<dt>Backward-looking</dt><dd>The fact, if it is one, would causally explain the evidence. A witness says the cab looked red; a red cab would explain that.</dd>
+<dt>Forward-looking</dt><dd>The evidence would causally explain the fact. Red Cab threw a drunken drivers' party that evening.</dd>
+<dt>Common cause</dt><dd>Something that would explain both. A drunk Red Cab driver crashed nearby shortly after.</dd>
+<dt>Guarantee</dt><dd>A reason that rules out its being "just luck" that your belief is true.</dd>
+<dt>Potential mistake-loss</dt><dd>The loss someone suffers by relying on p when p is false.</dd>
+<dt>Potential omission-loss</dt><dd>The loss from not acting on p when p is true (an opportunity cost).</dd>
+<dt>Standards of proof</dt><dd>Tort (civil): "more probable than not", read as &gt; .5. Criminal: "beyond reasonable doubt".</dd></dl></div>
+<div class="sec"><h3>The two cases</h3>
+${dtable(["Smith v. Red Cab (tort)","People v. Tice (criminal)"],[["What happened","A cab forced Mrs. Smith into a parked car; she couldn't see its colour","Tice fired 95 pellets, Simonson 5, independently; one pellet killed Summers"],["Statistic","6 of 10 cabs in town that night were Red Cab's","95 of 100 pellets were Tice's"],["Probability","Pr(Red Cab's cab) = .6","Pr(Tice's pellet) = .95"],["Standard","&gt; .5 (met on the numbers)","Beyond reasonable doubt (about two thirds of judges surveyed put it at .95 or less)"],["Intuition","Most are uncomfortable finding Red Cab liable","Most are uncomfortable convicting Tice of murder"]])}
+<p><b>The problem:</b> the numbers clear the standard, yet a verdict based on them alone seems wrong. Courts say the evidence is "mathematical chances", not "real" or individualized evidence. Thomson asks what that difference is and why it should matter.</p>
+<p class="small">Tice differs from Red Cab in that both shooters were at fault. Thomson says that shouldn't move us: murder is punished more heavily than attempt, so causing the death still has to be proved.</p></div>
+<div class="sec"><h3>The argument</h3>
+<p><b>Step 1: knowledge needs a guarantee (the lottery analogy).</b> Bert holds 5 of 100 tickets. Alfred believes Bert will lose, with Pr = .95. Even if Bert does lose, Alfred doesn't <i>know</i> it: if he's right, it's just luck. The same goes for any probability short of 1.</p>
+<p><b>Step 2: why it matters.</b> Saying "I know p" gives your word and invites reliance. The higher the potential mistake-loss compared with the omission-loss, the surer you need to be that you have a guarantee. (If Alfred says "I know you'll lose" and Bert sells his ticket on that word, Alfred has implied something like insider information.)</p>
+<p><b>Step 3: juries.</b> A verdict doesn't just invite reliance, it imposes liability.</p>
+<div class="prem">(P1) Justice requires not only that a defendant not suffer a penalty unjustly, but that the penalty not be imposed on him unjustly.<br>(P2) A jury that flips a coin acts unjustly even if the defendant is in fact guilty: if it's right, that's just luck.<br>(P3) A verdict on purely statistical evidence (Tice: .95) is right, if it is, only by luck. Nothing in the evidence is causally connected to Tice's causing the death.<br>(P4) Individualized evidence is what supplies a guarantee, because it is causally connected to the fact.<br>(C) So requiring individualized evidence = requiring a guarantee. Without it, imposing liability is unjust even when the probability is high.</div>
+<div class="formula">Criminal: jury must be sure beyond reasonable doubt that there are facts that GUARANTEE guilt
+Tort:     jury must believe it more probable than not that there are such facts
+Why the gap: society's mistake-loss (punishing the innocent) far exceeds omission-loss (freeing the guilty)
+             in criminal cases; in tort they are close.</div>
+<p class="small">Thomson is "in considerable sympathy" with the friends of individualized evidence. Compare Tribe and Nesson, who appeal to what verdicts express or the messages they send.</p></div>
+<div class="sec"><h3>Mullins: a base-rate case (Collins-type)</h3>
+<p>A witness saw Bloggs' killer: one-legged, left-handed, bald, very tall. A statistician says 1 in 10 million men has all four features. Mullins has all four.</p>
+<div class="formula">Men in the world ≈ 1,000 million → expected matches = 1,000,000,000 / 10,000,000 = 100
+Pr(Mullins is the killer | he matches) ≈ 1/100 = .01</div>
+<p>That isn't high at all, despite the "1 in 10 million". Add a fifth feature (one eye, 1 in 100 billion) and Mullins is probably the only match. Then the problem disappears: the witness's sighting is <b>individualized</b> evidence against him, because the killer's features caused what the witness saw. Collins-type statistics are also "softer" than Tice's pellet count.</p>
+<p class="small">This is the same base-rate structure as Bayes (Hume, miracles &amp; Bayes): a rare match isn't a high posterior when the population is large.</p></div>
+<div class="sec"><h3>Objections and replies</h3><ol>
+<li><b>"Individualized evidence just makes guilt more probable."</b> No: the probability in Red Cab is already .6. Adding a witness matters because it supplies a causal connection, not because of the number.</li>
+<li><b>Statistical evidence can be individualized.</b> In a hiring-discrimination case, workforce statistics can be evidence of a causal hypothesis (an intent to discriminate). Thomson accepts this; what matters is the causal connection, not whether numbers appear.</li>
+<li><b>Eyewitnesses are unreliable (Tversky &amp; Kahneman, base rates; Saks &amp; Kidd).</b> The "enemies" of individualized evidence say courts prefer it out of bias. Thomson calls this an ungenerous diagnosis: individualized evidence varies in strength, but it's the right kind.</li>
+<li><b>"All evidence is ultimately statistical" (Tribe; Saks &amp; Kidd).</b> Reply: your confidence that a causal guarantee exists may rest on statistics (how often non-red things look red to this witness). That's consistent. Friends of individualized evidence don't value it for being uniquely probabilifying.</li></ol></div>
+<div class="sec"><h3>Common mistakes</h3><ul>
+<li>Saying individualized evidence is better because it raises the probability. Thomson's point is the causal connection (guarantee), not the number.</li>
+<li>Equating "individualized" with "non-statistical". Statistics can be individualized; a non-statistical belief (Mrs. Smith's that it was a cab) can be individualized for one claim (a cab did it) but not another (a red cab did it).</li>
+<li>Reading "1 in 10 million" as Pr(guilty) = 1 − 1/10,000,000. You need the number of possible matches (base rate).</li>
+<li>Thinking the coin-flip jury is fine if the defendant really is guilty. The penalty is still imposed unjustly.</li>
+<li>Mixing up mistake-loss (relying on p when false) and omission-loss (not relying on p when true).</li></ul></div>
+<div class="sec"><h3>Worked example</h3><ol class="steps">
+<li>Mullins: features shared by 1 in 10,000,000 men; about 1,000,000,000 men.</li>
+<li>Expected number with all features = 1,000,000,000 / 10,000,000 = 100.</li>
+<li>With no other evidence, each match is equally likely to be the killer: Pr = 1/100 = .01.</li>
+<li>Red Cab: Pr = .6 &gt; .5, so the bare numbers meet the tort standard, but no evidence is causally connected to a red cab's causing the crash.</li>
+<li>Tice: Pr = .95. Even if that counts as beyond reasonable doubt in numbers, the verdict would be right only by luck, so Thomson's view says don't convict of murder on it alone.</li></ol></div>`};
+
+GENS.law_base={topic:"law", name:"Thomson: Collins-type base rates", gen(L){
+  const N=pick([1e6,1e7,1e8,1e9]), M=pick([1e8,1e9,4e9]); const m=M/N; const pr=Math.min(1,1/m);
+  const parts=[{label:"Expected number of people with all the features",answer:m,tol:m*.01},{label:"Pr(defendant is the culprit), statistics alone",answer:pr,tol:pr*.01}];
+  const steps=[`Expected matches = population / (1 in N) = ${sci(M)} / ${sci(N)} = ${sci(m)}`,`Each match equally likely: Pr = 1 / ${sci(m)} = ${fp(pr)}`];
+  if(L>=2){const std=pick([{n:"tort (more probable than not, > .5)",t:.5},{n:"a .95 reading of beyond reasonable doubt",t:.95}]); parts.push({label:`Meets ${std.n} on the numbers?`,kind:"choice",options:["Yes","No"],answer:pr>std.t?0:1}); steps.push(`${fp(pr)} ${pr>std.t?">":"≤"} ${std.t}, so ${pr>std.t?"yes on the numbers alone. Thomson: still no guarantee unless the evidence is causally connected (individualized).":"no."}`);}
+  return {prompt:`A witness saw the culprit, whose combination of features is shared by 1 in ${N.toLocaleString("en-US")} people. The defendant has all of them. The relevant population is ${M.toLocaleString("en-US")}. There is no other evidence.`,parts,steps};
+}};
+GEN_IDS.push("law_base");
+
+MCQ.push(
+{t:"law",d:1,q:"In Smith v. Red Cab, why is Pr(Red Cab's cab) = .6?",o:["A witness said the cab looked red","6 of the 10 cabs in town that night were Red Cab's","Red Cab admitted fault","Red Cab's drivers had been drinking"],a:1,e:"The only evidence is the share of cabs. That's statistical evidence; the others would be individualized."},
+{t:"law",d:1,q:"Thomson defines individualized evidence as evidence that is…",o:["non-statistical","very probable","appropriately causally connected with the fact that the defendant caused the harm","given by an eyewitness"],a:2,e:"The causal connection is the definition. Statistics can count if they're causally connected (the hiring case)."},
+{t:"law",d:2,q:"Red Cab threw a drunken drivers' party that evening. What kind of individualized evidence is that?",o:["Backward-looking","Forward-looking","Common cause","Not individualized"],a:1,e:"The party would causally explain a red cab causing the accident: evidence → fact, so forward-looking."},
+{t:"law",d:2,q:"Alfred believes Bert (5 of 100 tickets) will lose. Bert loses. Does Alfred know it, on Thomson's view?",o:["Yes, he had a .95 reason and was right","No, he had no guarantee; it was just luck he was right","Yes, if he said so out loud","Only if the probability were .99"],a:1,e:"Any probability short of 1 gives the same result. What's missing is something that makes it not just luck."},
+{t:"law",d:2,q:"Potential mistake-loss is…",o:["the loss from not acting on p when p is true","the loss from relying on p when p is false","the court's cost of a retrial","the defendant's fine"],a:1,e:"Omission-loss is the other one. The more mistake-loss exceeds omission-loss, the surer you must be of a guarantee."},
+{t:"law",d:3,q:"Why does Thomson think the criminal standard is stricter than the tort standard?",o:["Criminal juries are bigger","Society's mistake-loss (punishing the innocent) far exceeds its omission-loss in criminal cases, but only slightly in tort","Torts don't need evidence","The Constitution says so"],a:1,e:"Criminal: be sure beyond reasonable doubt there are facts guaranteeing guilt. Tort: believe it more probable than not."},
+{t:"law",d:3,q:"Mullins matches features shared by 1 in 10 million men, out of about 1,000 million men. Pr(he's the killer) on that alone?",o:["About .9999999","About .5","About .01","About .1"],a:2,e:"1,000,000,000 / 10,000,000 = 100 matches, so 1/100. Same base-rate structure as Bayes problems."},
+{t:"law",d:3,q:"Thomson's reply to 'all evidence is ultimately statistical':",o:["She agrees, so individualized evidence doesn't matter","Confidence that a causal guarantee exists can rest on statistics; that's consistent, since individualized evidence isn't valued for being uniquely probabilifying","Statistics are never admissible","Only eyewitnesses count"],a:1,e:"E.g. how often non-red things look red to this witness. The point is the causal connection, not the source of your confidence."}
+);
+
+SA.push(
+{id:"sa_law_pc",t:"law",type:"pc",q:"State Thomson's argument that a verdict needs individualized evidence, in premise–conclusion form, using Tice or Red Cab.",
+ model:"(1) Justice requires not only that a defendant not suffer a penalty unjustly, but that the penalty not be imposed on him unjustly.\n(2) A jury that flips a coin acts unjustly even if the defendant is guilty, because if it's right, that's just luck.\n(3) A verdict on purely statistical evidence, like Tice's 95 of 100 pellets (Pr = .95), is right, if it is, only by luck: nothing in the evidence is causally connected to Tice's causing the death.\n(4) Individualized evidence is causally connected to the fact, so it supplies a guarantee that it isn't just luck.\n(C) So liability should require individualized evidence: in criminal cases, being sure beyond reasonable doubt there are facts that guarantee guilt; in tort, believing it more probable than not.",
+ pts:["Justice concerns how the penalty is imposed, not only whether it's deserved","Coin-flip jury / just-luck point","Statistical evidence lacks a causal connection (case named, number given)","Individualized evidence = guarantee; criminal vs tort standards"]},
+{id:"sa_law_ex",t:"law",type:"ex",q:"Explain the difference between statistical and individualized evidence using Smith v. Red Cab. Give one backward-looking and one forward-looking example.",
+ model:"In Red Cab the only evidence is that 6 of 10 cabs in town were Red Cab's, so Pr = .6, which exceeds the tort standard, yet most people are uncomfortable finding Red Cab liable. That evidence is statistical: it isn't causally connected to a red cab's causing the accident. Individualized evidence is evidence appropriately causally connected with the fact that the defendant caused the harm. Backward-looking: a witness says the cab looked red; a red cab would explain that. Forward-looking: Red Cab threw a drunken drivers' party that evening, which would explain a red cab causing the crash. Note statistics can be individualized when they point to a cause (hiring discrimination).",
+ pts:["Red Cab facts and Pr = .6 vs > .5","Statistical evidence lacks a causal connection","Correct definition of individualized evidence","One valid backward-looking and one valid forward-looking example"]},
+{id:"sa_law_or",t:"law",type:"or",q:"Objection: 'Individualized evidence only matters because it makes guilt more probable. Eyewitnesses are unreliable anyway, so courts should just use the numbers.' Give Thomson's reply.",
+ model:"Thomson denies the value of individualized evidence lies in raising the probability. In Red Cab the probability is already .6; what's missing is a causal connection between the evidence and a red cab's causing the crash. On her view, requiring individualized evidence is requiring a guarantee, something that makes it not just luck if the verdict is true, as with knowledge in the lottery case. The 'enemies' (Tversky & Kahneman on base rates; Saks & Kidd) give an ungenerous diagnosis: individualized evidence can be weak, but it is the right kind. And if they say all evidence is ultimately statistical, confidence that a guarantee exists can rest on statistics; that's consistent with her view.",
+ pts:["Probability isn't the point (Red Cab already .6)","Causal connection / guarantee / not just luck","Lottery or knowledge analogy","Answers the unreliability or 'all statistical' point"]}
+);
+
+GL10.push(
+['law','Individualized evidence (Thomson)','Evidence appropriately causally connected with the (putative) fact that the defendant caused the harm.'],
+['law','Backward-looking evidence','The fact, if true, would causally explain the evidence (a witness says the cab looked red).'],
+['law','Forward-looking evidence','The evidence would causally explain the fact (Red Cab\'s drunken drivers\' party).'],
+['law','Smith v. Red Cab','6 of 10 cabs were Red Cab\'s: Pr = .6 > .5, yet liability seems wrong.'],
+['law','People v. Tice','95 of 100 pellets were Tice\'s: Pr = .95, yet a murder conviction seems wrong.'],
+['law','Guarantee','A reason that makes it not just luck that your belief is true.'],
+['law','Potential mistake-loss','The loss from relying on p when p is false.'],
+['law','Potential omission-loss','The loss from not acting on p when p is true.'],
+['law','Collins-type case (Mullins)','A rare match (1 in 10 million) in a large population (1,000 million) gives only Pr ≈ .01.']
+);
+
+UNITS.push({wk:13,dates:'Nov 16–20',title:'Statistics and the Law',topics:['law','prob'],work:'Formal-sections re-take (optional) Mon Nov 23 · Thanksgiving break Nov 25–27 · Voting starts Mon Nov 30',read:'Thomson 1986, Liability and Individualized Evidence · no slides posted'});
+Object.assign(FOCUS,{law:1.6});
+
+/* ===== Weeks 14–15 (Nov 30–Dec 7): Voting, Taylor · added Dec 1 ===== */
+TOPICS.push({id:"vote",name:"Voting & social choice (Taylor)",exam:3}); TNAME.vote="Voting & social choice (Taylor)"; SCOPES.all.topics.push("vote");
+LESSONS.vote={title:"Voting & social choice (Taylor)", topic:"vote", src:"11.30–12.07 · Taylor 2008, Social Choice (Chapter 1), pp. 1–35 · no slides posted: built from the reading (a scanned PDF; the exercises on pp. 35–48 weren't covered)", html:`
+<div class="sec"><h3>Key terms</h3><dl>
+<dt>Ballot (individual preference list)</dt><dd>One voter's ranking of all the alternatives, top to bottom, with no ties.</dd>
+<dt>Profile</dt><dd>A sequence of ballots, one per voter.</dd>
+<dt>Social choice procedure</dt><dd>A function: input a profile, output one alternative (the winner), a set of alternatives (a tie), or "NW" (no winner).</dd>
+<dt>Condorcet winner</dt><dd>An alternative that beats every other alternative one-on-one, i.e. is ranked above it on more than half the ballots.</dd>
+<dt>Agenda</dt><dd>A fixed order in which alternatives are pitted against each other in sequential pairwise voting.</dd></dl></div>
+<div class="sec"><h3>Why it's hard: the 1980 New York Senate race</h3>
+${dtable(["22%","23%","15%","29%","7%","4%"],[["1st","D'Amato","D'Amato","Holtzman","Holtzman","Javits","Javits"],["2nd","Holtzman","Javits","D'Amato","Javits","Holtzman","D'Amato"],["3rd","Javits","Holtzman","Javits","D'Amato","D'Amato","Holtzman"]])}
+<p>Counting first places: D'Amato 45%, Holtzman 44%, Javits 11%, so D'Amato wins (and did). But one-on-one, Holtzman beats Javits 66–34 and D'Amato 51–49: she was a <b>Condorcet winner</b> who lost. (The middle columns are Taylor's estimates, not all verified by exit polls.)</p></div>
+<div class="sec"><h3>May's theorem (two alternatives)</h3>
+<p>With two alternatives, <b>majority rule</b> picks whichever is on top of at least half the ballots. May (1952): if the number of voters is odd and every election must have a unique winner, majority rule is the <i>only</i> procedure that is</p><ol>
+<li><b>Anonymous:</b> voters swapping ballots doesn't change the result.</li>
+<li><b>Neutral:</b> if everyone reverses their vote, the result reverses.</li>
+<li><b>Monotone:</b> if a voter switches from the loser to the winner, the winner stays the winner.</li></ol>
+<p>With three or more alternatives, "things change dramatically."</p></div>
+<div class="sec"><h3>Six procedures</h3>
+${dtable(["How it picks the winner"],[["1. Condorcet's method","x wins if it beats or ties every other alternative one-on-one (traced back to Ramon Llull, 13th century)"],["2. Plurality","Most first-place votes"],["3. Borda count (1781)","With n alternatives, a ballot gives n−1 points to its top choice, down to 0 for the bottom; highest total wins"],["4. Hare system (1861)","Also called single transferable vote / instant runoff. Repeatedly delete the alternative(s) on top of the fewest ballots; the last deleted win"],["5. Sequential pairwise, fixed agenda","1st vs 2nd on the agenda, winner vs 3rd, and so on; survivors win"],["6. Dictatorship","The top of one chosen voter's ballot"]])}
+<p class="small">Hare: an alternative on top of more than half the ballots always wins; one on top of exactly half doesn't have to.</p>
+<p><b>Same seven ballots, six different answers.</b> Ballots (top to bottom): abcde, adbec, adbec, cbdea, cdbae, bcdae, ecdba.</p>
+${dtable(["Winner","Why"],[["Condorcet","None","No alternative beats all the others"],["Plurality","a","3 first places"],["Borda","b","b 17, c 16, d 16, a 14, e 7"],["Hare","c","d out first, then b and e (1 top each), then a (3) loses to c (4)"],["Seq. pairwise, agenda a b c d e","e","b beats a 4–3, b beats c 4–3, d beats b 4–3, e beats d"],["Dictator = voter 7","e","Top of voter 7's ballot"]])}</div>
+<div class="sec"><h3>Five desirable properties</h3><dl>
+<dt>Always-a-winner (AAW)</dt><dd>Every profile produces at least one winner.</dd>
+<dt>Condorcet winner criterion (CWC)</dt><dd>If there is a Condorcet winner, it alone is the social choice.</dd>
+<dt>Pareto</dt><dd>If everyone prefers x to y, y is not a social choice.</dd>
+<dt>Monotonicity</dt><dd>If x wins (or ties) and someone moves x up one spot on their ballot, x still wins (or ties). Also called "nonperversity".</dd>
+<dt>Independence of irrelevant alternatives (IIA)</dt><dd>If x is a winner and y isn't, and voters change their ballots but nobody changes whether they rank x over y, then y still isn't a winner.</dd></dl>
+${dtable(["AAW","CWC","Pareto","Mono","IIA"],[["Condorcet","No","Yes","Yes","Yes","Yes"],["Plurality","Yes","No","Yes","Yes","No"],["Borda","Yes","No","Yes","Yes","No"],["Hare","Yes","No","Yes","<b>No</b>","No"],["Seq. pairwise","Yes","Yes","<b>No</b>","Yes","No"],["Dictatorship","Yes","No","Yes","Yes","Yes"]])}
+<p class="small">19 yeses, 11 noes. To show a property holds you need a proof for every profile; to show it fails you need just one counterexample.</p></div>
+<div class="sec"><h3>The counterexamples worth knowing</h3><ul>
+<li><b>Voting paradox (Condorcet fails AAW):</b> abc, bca, cab. a loses to c, b loses to a, c loses to b, each 2–1. No winner.</li>
+<li><b>Plurality fails CWC:</b> 4 × abc, 3 × bca, 2 × cba. Plurality picks a, but b beats a 5–4 and c 7–2.</li>
+<li><b>Borda fails CWC:</b> 3 × abc, 2 × bca. Borda: b 7, a 6, c 2. But a beats both 3–2.</li>
+<li><b>Hare fails monotonicity:</b> 7 × abc, 5 × cab, 4 × bca, 1 × bac. a wins. Voter 17 moves a <i>up</i> (abc): now b is out first and c tops 9 of 17 ballots, so c wins. Helping a made a lose.</li>
+<li><b>Sequential pairwise fails Pareto:</b> abdc, cabd, bdca, agenda a b c d. a beats b, c beats a, d beats c, so d wins though everyone prefers b to d.</li>
+<li><b>Plurality and Hare fail IIA:</b> abc, abc, bca, cba gives a. Voter 4 drops c (now bca), still ranking b over a: a and b now tie, so b went from loser to winner.</li></ul></div>
+<div class="sec"><h3>A glimpse of impossibility</h3>
+<div class="prem"><b>Theorem:</b> no social choice procedure for three or more alternatives satisfies always-a-winner, IIA and the Condorcet winner criterion.</div>
+<p><b>Proof idea:</b> assume a procedure satisfies IIA and CWC, and feed it the voting paradox: abc, cab, bca.</p><ol>
+<li><b>a is not a winner.</b> Move b down on voter 3's ballot (cba). Now c is a Condorcet winner, so c alone wins and a loses. Move b back: nobody changed a vs c, so by IIA a still loses.</li>
+<li><b>b is not a winner.</b> Move c down on voter 2's ballot (acb). Now a is a Condorcet winner, so b loses. Move c back: nobody changed a vs b, so b still loses.</li>
+<li><b>c is not a winner.</b> Same idea (Taylor leaves it as Exercise 40).</li></ol>
+<p>So the paradox profile gets no winner, and AAW fails. This previews Arrow's impossibility theorem (Taylor's Chapter 7).</p>
+<p class="small">The obvious patch, "if there's a Condorcet winner pick it, otherwise use procedure X", fixes CWC, but the theorem shows no patch can get all of AAW, IIA and CWC.</p></div>
+<div class="sec"><h3>Approval voting</h3>
+<p>Each voter approves as many alternatives as they like (no ranking); most approvals wins. Proposed by Robert Weber (1971 Yale PhD), promoted by Steven Brams and Peter Fishburn. Used by the AMS, MAA and National Academy of Sciences, and since 1996 by the UN to elect the Secretary-General.</p>
+<p>Example: ballots {a,c}, {a,b}, {a,c}, {b}, {c} give a 3, b 2, c 4, so c wins.</p>
+${dtable(["Argument"],[["For","Easier to understand and to do (yes/no per candidate)"],["For","Lets you support more than one candidate"],["For","Less negative campaigning: candidates want to stay acceptable to many voters"],["For","Fewer spoilers: in 2000 many Gore supporters blamed Nader voters; with approval they could vote for both"],["Against","Uses less information than a full ranking, so may reflect the will of the people less accurately"],["Against","Flexible: depending on where voters draw the line, almost any candidate can win (the MAA 'encouragement vote' example)"]])}</div>
+<div class="sec"><h3>Common mistakes</h3><ul>
+<li>Calling a Condorcet winner "the plurality winner". It's about one-on-one contests, not first places (Holtzman).</li>
+<li>Borda points: Taylor gives the top n−1 (down to 0); the slides give n (down to 1). Same winner; just don't mix the two in one count.</li>
+<li>Hare: the last alternative(s) deleted win; you delete by fewest <i>first places</i>, recounting after each round.</li>
+<li>Saying a property holds because it held in one example. Holding needs a proof; failing needs one counterexample.</li>
+<li>IIA: the change must leave every voter's x-vs-y order the same; other alternatives can move.</li>
+<li>Thinking the impossibility theorem says all procedures are equally bad. It says no procedure gets all three of AAW, IIA and CWC.</li></ul></div>
+<div class="sec"><h3>Worked example</h3><ol class="steps">
+<li>Ballots: 3 × abc, 2 × bca.</li>
+<li>Plurality: a has 3 first places, b 2, so a.</li>
+<li>Borda (2, 1, 0): a = 2+2+2+0+0 = 6; b = 1+1+1+2+2 = 7; c = 0+0+0+1+1 = 2, so b.</li>
+<li>Condorcet: a beats b 3–2 and c 3–2, so a is the Condorcet winner.</li>
+<li>Hare: c has no first places, delete it; a tops 3 of 5, so a.</li>
+<li>So Borda fails the Condorcet winner criterion on this profile; plurality, Hare and Condorcet's method don't.</li></ol></div>`};
+
+GENS.vote_proc={topic:"vote", name:"Taylor: who wins under each procedure?", gen(L){
+  const A=['a','b','c'], ORD=['abc','acb','bac','bca','cab','cba'];
+  let blocs;
+  do{ blocs=ORD.map(o=>[o,pick([0,0,1,2,3,4])]).filter(x=>x[1]>0); }while(blocs.length<2 || blocs.reduce((s,x)=>s+x[1],0)%2===0);
+  const n=blocs.reduce((s,x)=>s+x[1],0);
+  const tops=Object.fromEntries(A.map(x=>[x,0])), borda=Object.fromEntries(A.map(x=>[x,0]));
+  blocs.forEach(([o,k])=>{tops[o[0]]+=k; for(let i=0;i<3;i++) borda[o[i]]+=k*(2-i);});
+  const best=obj=>{const m=Math.max(...A.map(x=>obj[x])); return A.filter(x=>obj[x]===m);};
+  const beats=(x,y)=>blocs.reduce((s,[o,k])=>s+(o.indexOf(x)<o.indexOf(y)?k:0),0);
+  const cw=A.filter(x=>A.every(y=>y===x||beats(x,y)>n/2));
+  let alive=[...A], last=[...A];
+  while(alive.length){const t=Object.fromEntries(alive.map(x=>[x,0])); blocs.forEach(([o,k])=>{const top=[...o].find(c=>alive.includes(c)); t[top]+=k;}); const mn=Math.min(...alive.map(x=>t[x])); last=[...alive]; alive=alive.filter(x=>t[x]!==mn);}
+  const hare=last;
+  const opts=["a","b","c","Tie / no winner"]; const idx=w=>w.length===1?A.indexOf(w[0]):3;
+  const parts=[{label:"Plurality winner",kind:"choice",options:opts,answer:idx(best(tops))},{label:"Borda winner (2, 1, 0 points)",kind:"choice",options:opts,answer:idx(best(borda))}];
+  const steps=[`Ballots: ${blocs.map(([o,k])=>k+" × "+o).join(", ")} (${n} voters)`,`First places: a ${tops.a}, b ${tops.b}, c ${tops.c} → plurality ${best(tops).join(" & ")}`,`Borda: a ${borda.a}, b ${borda.b}, c ${borda.c} → ${best(borda).join(" & ")}`];
+  if(L>=2){parts.push({label:"Condorcet winner",kind:"choice",options:opts,answer:cw.length===1?A.indexOf(cw[0]):3}); steps.push(`One-on-one: a v b ${beats('a','b')}–${beats('b','a')}, a v c ${beats('a','c')}–${beats('c','a')}, b v c ${beats('b','c')}–${beats('c','b')} → ${cw.length?cw[0]+" is the Condorcet winner":"no Condorcet winner"}`);}
+  if(L===3){parts.push({label:"Hare winner",kind:"choice",options:opts,answer:idx(hare)}); steps.push(`Hare: delete whoever has the fewest first places, recount, repeat → ${hare.join(" & ")}`);}
+  return {prompt:`Three alternatives a, b, c. Ballots (top to bottom): ${blocs.map(([o,k])=>k+" voter"+(k>1?"s":"")+": "+o).join("; ")}.`,parts,steps};
+}};
+GEN_IDS.push("vote_proc");
+
+MCQ.push(
+{t:"vote",d:1,q:"In the 1980 New York Senate race, who was the Condorcet winner?",o:["D'Amato","Holtzman","Javits","Nobody"],a:1,e:"Holtzman beat Javits 66–34 and D'Amato 51–49 one-on-one, but D'Amato won on first places (45 to 44)."},
+{t:"vote",d:1,q:"In Taylor's convention, with 4 alternatives, how many Borda points does a ballot give its top choice?",o:["4","3","1","0"],a:1,e:"Taylor: n − 1 for the top, down to 0. (Peeters' slides use n down to 1, so 4; the winner is the same.)"},
+{t:"vote",d:1,q:"Under approval voting, a voter…",o:["ranks all the alternatives","votes for exactly one alternative","approves as many alternatives as they choose","eliminates the weakest alternative"],a:2,e:"No ranking; the alternative with the most approvals wins."},
+{t:"vote",d:2,q:"Which property does the Hare system fail that the Borda count satisfies?",o:["Pareto","Monotonicity","Always-a-winner","Independence of irrelevant alternatives"],a:1,e:"Hare fails monotonicity: moving the winner up on one ballot can make it lose. Both fail IIA and CWC."},
+{t:"vote",d:2,q:"Which procedure can elect d even though every voter prefers b to d?",o:["Borda","Plurality","Sequential pairwise with a fixed agenda","Dictatorship"],a:2,e:"Sequential pairwise fails Pareto: abdc, cabd, bdca with agenda a b c d elects d."},
+{t:"vote",d:2,q:"Of Taylor's six procedures, which satisfy independence of irrelevant alternatives?",o:["Condorcet's method and dictatorship","Borda and Hare","Plurality and sequential pairwise","All six"],a:0,e:"Only Condorcet's method and dictatorship. Condorcet's method then fails always-a-winner."},
+{t:"vote",d:2,q:"May's theorem says that, for two alternatives, majority rule is the only procedure that is…",o:["Pareto, monotone and IIA","anonymous, neutral and monotone","Condorcet, Pareto and anonymous","always-a-winner and IIA"],a:1,e:"Given an odd number of voters and a unique winner every time."},
+{t:"vote",d:3,q:"Taylor's impossibility theorem (Section 1.7) says no procedure for 3+ alternatives satisfies…",o:["Pareto, monotonicity and IIA","always-a-winner, IIA and the Condorcet winner criterion","anonymity, neutrality and monotonicity","always-a-winner and Pareto"],a:1,e:"Proof: any IIA + CWC procedure gives no winner on the voting paradox profile. Arrow's theorem comes in Chapter 7."},
+{t:"vote",d:3,q:"Ballots abc, bca, cab. What does Condorcet's method produce?",o:["a","b","c","No winner"],a:3,e:"The voting paradox: each alternative loses one contest 2–1, so Condorcet's method fails always-a-winner."},
+{t:"vote",d:3,q:"To show a procedure FAILS a property, you need…",o:["a proof covering every profile","one counterexample profile","a majority of profiles","the voting paradox"],a:1,e:"Showing it holds needs an argument for an arbitrary profile; failing needs just one example."}
+);
+
+SA.push(
+{id:"sa_vote_pc",t:"vote",type:"pc",q:"State and prove Taylor's 'glimpse of impossibility': no procedure for three or more alternatives satisfies always-a-winner, IIA and the Condorcet winner criterion.",
+ model:"Theorem: no social choice procedure for 3+ alternatives satisfies AAW, IIA and CWC.\nProof: suppose a procedure satisfies IIA and CWC. Apply it to the voting paradox profile: abc, cab, bca.\n(1) a is not a winner: move b down on voter 3's ballot (cba). Now c is a Condorcet winner, so by CWC c alone wins and a loses. Move b back up; nobody changed a vs c, so by IIA a still loses.\n(2) b is not a winner: move c down on voter 2's ballot (acb). Now a is a Condorcet winner, so b loses. Move c back; nobody changed a vs b, so b still loses.\n(3) c is not a winner, by a similar argument.\n(C) So the procedure produces no winner on the paradox profile: AAW fails. Any procedure satisfying IIA and CWC fails AAW.",
+ pts:["States the theorem correctly (3+ alternatives; AAW, IIA, CWC)","Uses the voting paradox profile","Claim steps: change a ballot to create a Condorcet winner, then use IIA to move back","Conclusion: no winner, so AAW fails"]},
+{id:"sa_vote_ex",t:"vote",type:"ex",q:"Explain the Condorcet winner criterion and show, with an example, that plurality voting fails it. Use the 1980 New York Senate race or Taylor's 9-voter example.",
+ model:"A Condorcet winner beats every other alternative one-on-one (ranked above it on more than half the ballots). The Condorcet winner criterion says that if there is one, it alone must be the social choice. Plurality fails it. Taylor's example: 4 voters abc, 3 bca, 2 cba. Plurality picks a (4 first places to 3 and 2), but b beats a 5–4 and c 7–2, so b is the Condorcet winner and loses. Real case: in 1980 D'Amato won New York's Senate race 45–44–11 on first places, though Holtzman would have beaten D'Amato 51–49 and Javits 66–34.",
+ pts:["Correct definition of Condorcet winner","Correct statement of the criterion","A worked counterexample with the numbers","Says plainly that plurality's winner differs from the Condorcet winner"]},
+{id:"sa_vote_or",t:"vote",type:"or",q:"Should elections use approval voting instead of plurality? Give the case for, the main objection, and your view.",
+ model:"For (Taylor): it's easy to understand and to do; voters can support more than one candidate; it reduces negative campaigning, since candidates need to stay acceptable to many voters; and it reduces the spoiler effect (in 2000 many Gore supporters blamed Nader voters; with approval they could have voted for both). It's used by the AMS, MAA, National Academy of Sciences and the UN.\nObjections: it uses less information than a full ranking, so it may reflect the will of the people less accurately; and its flexibility means almost any candidate can win depending on where voters draw the line (the MAA 'encouragement vote' worry). Taylor's reply: a voter who really thinks someone isn't ready shouldn't approve them.\nView: (student's own, defended with one of these points).",
+ pts:["At least two arguments for (e.g. spoilers, negative campaigning)","The information-loss objection","The flexibility / 'encouragement vote' objection and a reply","A stated, defended view"]}
+);
+
+GL10.push(
+['vote','Social choice procedure','A function from a profile of ballots to a winner, a tie set, or NW (no winner).'],
+['vote','Condorcet winner','An alternative that beats every other alternative one-on-one.'],
+['vote','Borda count (Taylor)','n−1 points for a top choice down to 0 for the bottom; highest total wins.'],
+['vote','Hare system','Repeatedly delete the alternative(s) with the fewest first places; the last deleted win. Also called instant runoff.'],
+['vote','Sequential pairwise voting','Pit alternatives one-on-one in a fixed agenda order; the survivor wins.'],
+['vote','Always-a-winner (AAW)','Every profile produces at least one winner.'],
+['vote','Condorcet winner criterion (CWC)','If there is a Condorcet winner, it alone is the social choice.'],
+['vote','Pareto condition','If everyone prefers x to y, y is not a social choice.'],
+['vote','Monotonicity','Moving a winner up on a ballot keeps it a winner.'],
+['vote','Independence of irrelevant alternatives (IIA)','If nobody changes their x-vs-y order, a change can\'t turn y from loser to winner while x wins.'],
+['vote','Voting paradox (Condorcet)','abc, bca, cab: every alternative loses a one-on-one contest, so there\'s no Condorcet winner.'],
+['vote','May\'s theorem','For two alternatives (odd voters), majority rule is the only anonymous, neutral, monotone procedure.'],
+['vote','Approval voting','Each voter approves any number of alternatives; most approvals wins.']
+);
+
+/* ===== Dec 6: slides L34–L36 (Plurality, Hare, Coombs, Borda; four criteria) merged into 'vote' ===== */
 /* --- voting engine: ballots = [{n, order:[names best→worst]}] --- */
 const VOTE={
   firsts(B,alive){const c={};alive.forEach(a=>c[a]=0);B.forEach(b=>{const t=b.order.find(x=>alive.includes(x));c[t]+=b.n;});return c;},
@@ -1116,7 +1486,7 @@ function randSchedule(C,types,maxN,needDisagree){
   return null;}
 const VNAMES=[["A","B","C","D"],["David","Millet","Picasso","Rothko"],["Sausage","Eggplant","Pineapple","Mushroom"]];
 
-GENS.voting_methods={topic:"voting",name:"Four voting methods",gen(L){
+GENS.voting_methods={topic:"vote",name:"Four voting methods",gen(L){
   const names=pick(VNAMES); const C=names.slice(0,L===1?3:4); const S=randSchedule(C,L===1?3:4,L===3?15:10,L>=2);
   const {B,r}=S;
   const parts=[["Plurality",r.p],["Hare",r.h],["Coombs",r.c],["Borda count",r.b]].map(([lab,x])=>({label:`${lab} winner`,kind:"choice",options:C,answer:C.indexOf(x.winner)}));
@@ -1124,7 +1494,7 @@ GENS.voting_methods={topic:"voting",name:"Four voting methods",gen(L){
   return {prompt:`<p>Preference schedule (${VOTE.total(B)} voters, no ties on ballots):</p>`+scheduleHTML(B)+`<p class="small muted">Plurality: most 1st places. Hare: drop fewest 1st places until someone has a majority. Coombs: drop most last places until someone has a majority. Borda: n points for 1st, n−1 for 2nd, … 1 for last.</p>`,
     parts,steps:[`Plurality: ${r.p.log[0]} → ${r.p.winner}`,...r.h.log.map(s=>`Hare: ${s}`),...r.c.log.map(s=>`Coombs: ${s}`),r.b.log[0]+` → ${r.b.winner}`,`Majority means more than half: more than ${VOTE.total(B)/2} of ${VOTE.total(B)}.`]};
 }};
-GENS.voting_condorcet={topic:"voting",name:"Head-to-head & Condorcet winner",gen(L){
+GENS.voting_condorcet={topic:"vote",name:"Head-to-head & Condorcet winner",gen(L){
   const C=pick(VNAMES).slice(0,L===1?3:4); let B,cw;
   for(let t=0;t<500;t++){B=shuffle(PERMS(C)).slice(0,L===1?3:4).map(o=>({n:ri(1,12),order:o}));if(VOTE.total(B)%2===0)B[0].n++;cw=VOTE.condorcet(B,C);if((L<3)===(cw.winner!==null)||Math.random()<.3)break;}
   const [x,y]=shuffle(C).slice(0,2); const [a,b]=VOTE.h2h(B,x,y); const pl=VOTE.plurality(B,C);
@@ -1134,7 +1504,7 @@ GENS.voting_condorcet={topic:"voting",name:"Head-to-head & Condorcet winner",gen
 }};
 GEN_IDS.push("voting_methods","voting_condorcet");
 
-LESSONS.voting={title:"Voting & social choice",topic:"voting",src:"11.30–12.07 · slides L34–L36 · Taylor 2008, Social Choice (scanned PDF: no readable text here, so this sheet is from the slides)",html:`
+LESSONS.vote.html+=`<div class="sec"><h3 style="margin-top:6px">From Prof. Peeters' slides (L34–L36)</h3><p class="small muted">Slides posted on Canvas cover Plurality, Hare, <b>Coombs</b> and Borda, and four criteria: Majority, Public Enemy, Condorcet, Monotonicity. These are the ones on the Exam 3 study guide. <b>Borda points:</b> the slides give n for 1st down to 1 for last; Taylor gives n−1 down to 0. Every score shifts by the same amount per ballot, so the winner is the same either way. Use the slides' version on the exam unless told otherwise.</p></div>
 <div class="sec"><h3>Key terms</h3><dl>
 <dt>Preference schedule</dt><dd>The collection of ballots: how many voters hold each full ranking.</dd>
 <dt>Majority vs plurality</dt><dd>Majority = more than half of the first-place votes. Plurality = more first places than anyone else.</dd>
@@ -1167,65 +1537,50 @@ ${dtable(["Majority","Public Enemy","Condorcet","Monotonicity"],[["Plurality","Y
 <li>Head-to-head counts every voter, not just the ones who ranked either candidate first.</li>
 <li>Saying a method "satisfies" a criterion because one example worked. One example can only show a violation.</li></ul></div>
 <div class="sec"><h3>Worked example (paintings, Hare)</h3>
-<ol class="steps"><li>19 voters, so a majority needs 10. Firsts: D 7, M 5, R 4, P 3. No majority.</li><li>Eliminate Picasso (fewest firsts). His 3 ballots go to Rothko: D 7, M 5, R 7.</li><li>Still no majority. Eliminate Millet. His 5 ballots (M>P>R>D) go past Picasso to Rothko: R 12, D 7.</li><li>Rothko has 12 of 19 → Rothko wins.</li></ol></div>`};
+<ol class="steps"><li>19 voters, so a majority needs 10. Firsts: D 7, M 5, R 4, P 3. No majority.</li><li>Eliminate Picasso (fewest firsts). His 3 ballots go to Rothko: D 7, M 5, R 7.</li><li>Still no majority. Eliminate Millet. His 5 ballots (M>P>R>D) go past Picasso to Rothko: R 12, D 7.</li><li>Rothko has 12 of 19 → Rothko wins.</li></ol></div>`;
 
 MCQ.push(
-{t:"voting",d:1,q:"What does the Public Enemy criterion say?",o:["A candidate with a majority of first places should win","A candidate with a majority of last places should not win","A candidate who beats everyone head-to-head should win","Helping the winner shouldn't make them lose"],a:1,e:"L35: if a candidate receives a majority of last-place votes, they should not win."},
-{t:"voting",d:1,q:"Hare vs Coombs: who gets eliminated each round?",o:["Hare: most last places; Coombs: fewest first places","Hare: fewest first places; Coombs: most last places","Both: fewest first places","Both: lowest Borda score"],a:1,e:"Slide L34. Both stop as soon as someone has a majority."},
-{t:"voting",d:1,q:"Which criteria does plurality satisfy, per slide L36?",o:["Majority and Monotonicity","Public Enemy and Condorcet","All four","Only Condorcet"],a:0,e:"Plurality: Majority YES, Public Enemy NO, Condorcet NO, Monotonicity YES."},
-{t:"voting",d:2,q:"In the 2000 Florida numbers, why is Gore the Condorcet winner?",o:["He had the most first places","He beats Nader 97.685–1.635 and Bush 50.473–48.847 head-to-head","He had a majority of first places","Nader dropped out"],a:1,e:"L35, assuming Nader voters ranked Gore over Bush. Plurality still picked Bush."},
-{t:"voting",d:2,q:"How do you show a voting method violates a criterion?",o:["Prove it fails in every election","Give one preference schedule where it picks a candidate the criterion rules out","Show it agrees with plurality","Compute Borda scores"],a:1,e:"L35: one counterexample is enough for a 'no'. A 'yes' needs an explanation of why no schedule could break it."},
-{t:"voting",d:2,q:"Which criterion does the Hare example with the 4 A>C>B voters switching to C violate?",o:["Majority","Public Enemy","Condorcet","Monotonicity"],a:3,e:"C was winning; ballots changed only in C's favour; then B won. That's a monotonicity failure (L36)."},
-{t:"voting",d:2,q:"Plurality's strategic-voting problem vs Borda's, per L36:",o:["Plurality: clones; Borda: spoilers","Plurality: spoilers (candidates like the opposition help you); Borda: clones (candidates like you help you)","Both: burying only","Neither has one"],a:1,e:"L36 summary slide. Hare blunts both: a clone of an eliminated candidate doesn't help, and ranking a spoiler first usually isn't a problem."},
-{t:"voting",d:3,q:"Borda with 4 candidates: a candidate is 1st on 5 ballots, 2nd on 11, 4th on 3. Score?",o:["53","56","60","19"],a:1,e:"5·4 + 11·3 + 3·1 = 20 + 33 + 3 = 56 (Millet in the paintings example)."},
-{t:"voting",d:1,q:"How many different strict ballots are possible with 4 candidates?",o:["4","16","24","12"],a:2,e:"4! = 4·3·2·1 = 24 (slide L34 lists all 24)."},
-{t:"voting",d:3,q:"What does Arrow's Theorem say, as stated in L34?",o:["Majority rule is always fair","No voting method respects all of a fairly reasonable set of fairness criteria","Borda is the fairest method","Every election has a Condorcet winner"],a:1,e:"Stated, not proved, in class."}
+{t:"vote",d:1,q:"What does the Public Enemy criterion say?",o:["A candidate with a majority of first places should win","A candidate with a majority of last places should not win","A candidate who beats everyone head-to-head should win","Helping the winner shouldn't make them lose"],a:1,e:"L35: if a candidate receives a majority of last-place votes, they should not win."},
+{t:"vote",d:1,q:"Hare vs Coombs: who gets eliminated each round?",o:["Hare: most last places; Coombs: fewest first places","Hare: fewest first places; Coombs: most last places","Both: fewest first places","Both: lowest Borda score"],a:1,e:"Slide L34. Both stop as soon as someone has a majority."},
+{t:"vote",d:1,q:"Which criteria does plurality satisfy, per slide L36?",o:["Majority and Monotonicity","Public Enemy and Condorcet","All four","Only Condorcet"],a:0,e:"Plurality: Majority YES, Public Enemy NO, Condorcet NO, Monotonicity YES."},
+{t:"vote",d:2,q:"In the 2000 Florida numbers, why is Gore the Condorcet winner?",o:["He had the most first places","He beats Nader 97.685–1.635 and Bush 50.473–48.847 head-to-head","He had a majority of first places","Nader dropped out"],a:1,e:"L35, assuming Nader voters ranked Gore over Bush. Plurality still picked Bush."},
+{t:"vote",d:2,q:"How do you show a voting method violates a criterion?",o:["Prove it fails in every election","Give one preference schedule where it picks a candidate the criterion rules out","Show it agrees with plurality","Compute Borda scores"],a:1,e:"L35: one counterexample is enough for a 'no'. A 'yes' needs an explanation of why no schedule could break it."},
+{t:"vote",d:2,q:"Which criterion does the Hare example with the 4 A>C>B voters switching to C violate?",o:["Majority","Public Enemy","Condorcet","Monotonicity"],a:3,e:"C was winning; ballots changed only in C's favour; then B won. That's a monotonicity failure (L36)."},
+{t:"vote",d:2,q:"Plurality's strategic-voting problem vs Borda's, per L36:",o:["Plurality: clones; Borda: spoilers","Plurality: spoilers (candidates like the opposition help you); Borda: clones (candidates like you help you)","Both: burying only","Neither has one"],a:1,e:"L36 summary slide. Hare blunts both: a clone of an eliminated candidate doesn't help, and ranking a spoiler first usually isn't a problem."},
+{t:"vote",d:3,q:"Borda with 4 candidates: a candidate is 1st on 5 ballots, 2nd on 11, 4th on 3. Score?",o:["53","56","60","19"],a:1,e:"5·4 + 11·3 + 3·1 = 20 + 33 + 3 = 56 (Millet in the paintings example)."},
+{t:"vote",d:1,q:"How many different strict ballots are possible with 4 candidates?",o:["4","16","24","12"],a:2,e:"4! = 4·3·2·1 = 24 (slide L34 lists all 24)."},
+{t:"vote",d:3,q:"What does Arrow's Theorem say, as stated in L34?",o:["Majority rule is always fair","No voting method respects all of a fairly reasonable set of fairness criteria","Borda is the fairest method","Every election has a Condorcet winner"],a:1,e:"Stated, not proved, in class."}
 );
 SA.push(
-{id:"sa_vote_pe",t:"voting",type:"ex",q:"Explain the Public Enemy criterion and show that the plurality method violates it (2–4 sentences, use an example).",
+{id:"sa_vote_pe",t:"vote",type:"ex",q:"Explain the Public Enemy criterion and show that the plurality method violates it (2–4 sentences, use an example).",
  model:"The Public Enemy criterion says that if a candidate gets a majority of last-place votes, that candidate should not win. Plurality violates it because it only counts first places, so a candidate can top the plurality count while most voters rank them last. In Florida 2000, 48.838% (Gore voters) + 1.635% (Nader voters) = 50.473% ranked Bush last, a majority of last places, yet Bush won the plurality count. One counterexample is enough to show a violation.",
  pts:["States the criterion correctly","Explains why plurality ignores last places","Gives a concrete counterexample (e.g. 2000 Florida numbers)","Notes one counterexample suffices (bonus)"]},
-{id:"sa_vote_mono",t:"voting",type:"or",q:"Show that the Hare method violates monotonicity, using a preference schedule.",
+{id:"sa_vote_mono",t:"vote",type:"or",q:"Show that the Hare method violates monotonicity, using a preference schedule.",
  model:"Monotonicity: if x wins and the ballots change only in x's favour, x should still win.\nStraw poll: 7 A>B>C, 8 B>C>A, 10 C>A>B, 4 A>C>B (29 voters, majority 15). Firsts: A 11, B 8, C 10. B is eliminated and B's 8 go to C, so C wins 18–11.\nNow the 4 A>C>B voters move C to the top (only C gains): 7 A>B>C, 8 B>C>A, 14 C>A>B. Firsts: A 7, B 8, C 14. A is eliminated and A's 7 go to B, so B wins 15–14.\nC lost because it gained support, so Hare violates monotonicity.",
  pts:["States monotonicity","Gives a schedule where x wins under Hare","Changes ballots only in x's favour","Shows x now loses with correct counts"]},
-{id:"sa_vote_compare",t:"voting",type:"ex",q:"Compare plurality, Borda and Hare on strategic voting (2–4 sentences).",
+{id:"sa_vote_compare",t:"vote",type:"ex",q:"Compare plurality, Borda and Hare on strategic voting (2–4 sentences).",
  model:"Plurality invites strategic voting through spoiler candidates: a candidate similar to the opposition splits their vote and helps you, so voters abandon a favourite who can't win. Borda invites cloning (running candidates similar to you raises your relative score) and burying (ranking a rival last). Hare handles both better: a clone of a candidate who gets eliminated doesn't help, and ranking a spoiler first usually doesn't hurt, since their votes transfer. But Hare fails monotonicity.",
  pts:["Plurality: spoilers","Borda: clones and/or burying","Hare: better against both, with the reason","Mentions a cost of Hare (monotonicity) (bonus)"]}
 );
-const GL15=[
-['voting','Preference schedule','The set of ballots: how many voters hold each full ranking.'],
-['voting','Plurality method','Most first-place votes wins.'],
-['voting','Hare rule','No majority → eliminate the fewest first places, transfer ballots, repeat.'],
-['voting','Coombs rule','No majority → eliminate the most last places, transfer ballots, repeat.'],
-['voting','Borda count','n points for 1st, n−1 for 2nd, … 1 for last; highest total wins.'],
-['voting','Majority criterion','A candidate with a majority of first-place votes should win.'],
-['voting','Public Enemy criterion','A candidate with a majority of last-place votes should not win.'],
-['voting','Condorcet criterion','A candidate who beats every other candidate head-to-head should win.'],
-['voting','Monotonicity criterion','If x wins and ballots change only in x\'s favour, x should still win.'],
-['voting','Condorcet winner','A candidate who beats every rival head-to-head. Not every election has one.'],
-['voting','Spoiler (plurality)','A candidate similar to your opponent splits their vote and helps you.'],
-['voting','Clones (Borda)','Running candidates similar to you raises your relative Borda score.'],
-['voting','Arrow\'s Theorem','No voting method respects all of a reasonable set of fairness criteria.'],
-];
+GL10.push(
+['vote','Preference schedule','The set of ballots: how many voters hold each full ranking.'],
+['vote','Plurality method','Most first-place votes wins.'],
+['vote','Hare rule','No majority → eliminate the fewest first places, transfer ballots, repeat.'],
+['vote','Coombs rule','No majority → eliminate the most last places, transfer ballots, repeat.'],
+['vote','Borda count (slides)','n points for 1st, n−1 for 2nd, … 1 for last; highest total wins.'],
+['vote','Majority criterion','A candidate with a majority of first-place votes should win.'],
+['vote','Public Enemy criterion','A candidate with a majority of last-place votes should not win.'],
+['vote','Condorcet criterion','A candidate who beats every other candidate head-to-head should win.'],
+['vote','Monotonicity criterion','If x wins and ballots change only in x\'s favour, x should still win.'],
+['vote','Spoiler (plurality)','A candidate similar to your opponent splits their vote and helps you.'],
+['vote','Clones (Borda)','Running candidates similar to you raises your relative Borda score.'],
+['vote','Arrow\'s Theorem','No voting method respects all of a reasonable set of fairness criteria.'],
+);
 
-/* =========================================================
-   UNITS (from the Canvas schedule page) + user focus weights
-   ========================================================= */
-const UNITS=[
-{wk:1,dates:'Aug 24–28',title:"Pascal's Wager: dominance & expected value",topics:['pascal','ev'],work:'HW1 posted (due Fri Sep 4)',read:'Jackson 2021 · Hájek 2003 §1–3, §4.2 · slides L1–L3'},
-{wk:2,dates:'Aug 31–Sep 4',title:'Utility scales & moral uncertainty',topics:['ev','moral'],work:'HW1 due Fri Sep 4',read:'Oddie 1994 · slides L4–L6'},
-{wk:3,dates:'Sep 9–11',title:'QALY',topics:['qaly','ev'],work:'HW2 due Fri Sep 11 (key posted)',read:'Singer et al. 1995 · slides L6–L8'},
-{wk:4,dates:'Sep 14–18',title:'QALY objections & transformative experience',topics:['qaly','te'],work:'HW3 due Fri Sep 18 (key posted)',read:'Singer et al. 1995 · Pettigrew 2015 · slides L8–L10'},
-{wk:5,dates:'Sep 22–25',title:'Collective action',topics:['collective','te'],work:'HW4 due Fri Sep 25 (key posted, Q3 has errors)',read:'Kagan 2011 · slides L11–L13 · Exam 1 study guide'},
-{wk:6,dates:'Sep 28–Oct 2',title:'Exam 1 · Adding harms',topics:['harms','prob'],work:'Exam 1 Mon Sep 28',read:'Norcross 1998 · slides L14–L15'},
-{wk:7,dates:'Oct 5–9',title:'Hume on miracles & probability',topics:['bayes','prob'],work:'HW5 due Fri Oct 9 (key posted)',read:'Dawid & Gillies 1989 · slides L16–L18'},
-{wk:8,dates:'Oct 12–16',title:'Bayes & the Doomsday argument',topics:['bayes','doomsday'],work:'HW6 due Fri Oct 16',read:'Dawid & Gillies 1989 · Leslie 1996 pp. 187–205 · slides L19–L21 · HW6 key posted'},
-];
-const FOCUS={bayes:2,doomsday:2,ev:2,harms:1.6,pascal:1.6,moral:1.6,qaly:1.6,te:1.6,collective:1.6}; // Debu, Oct 16: weakest = Bayes/Hume/Doomsday, EV & utility scales, arguments
-UNITS.push({wk:9,dates:'Oct 19–23',title:'Simulation argument & Boltzmann brains',topics:['sim','boltz'],work:'HW7 due Fri Oct 23 (key is a handwritten scan)',read:'Bostrom 2003 · Dogramaci & Schoenfield 2024 · slides L22–L23'});
-UNITS.push({wk:10,dates:'Oct 26–30',title:'Fall break · Fine-tuning argument',topics:['fine','bayes'],work:'HW8 due Fri Oct 30 · Exam 2 Mon Nov 2',read:'White 2000 · no slides posted yet · continues Nov 4–6, after the exam'});
-Object.assign(FOCUS,{sim:1.6,boltz:2,fine:1.6});
-UNITS.push({wk:15,dates:'Nov 30–Dec 7',title:'Voting & social choice',topics:['voting'],work:'HW9 due Mon Dec 7 · Final Tue Dec 15',read:'Taylor 2008 (scanned) · slides L34–L36'});
+
+UNITS.push({wk:14,dates:'Nov 30–Dec 7',title:'Voting',topics:['vote'],work:'HW9 due Mon Dec 7 · Reading Day Wed Dec 9 · Final exam Tue Dec 15, 1:30–4:00 pm',read:'Taylor 2008, Social Choice (Ch. 1) · slides L34–L36'});
+Object.assign(FOCUS,{vote:1.6});
+
 const FINAL={date:'Tue Dec 15',time:'1:30–4:00 pm',where:'regular classroom'}; // syllabus
 
 /* =========================================================
@@ -1240,7 +1595,7 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hid
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function etToday(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 function daysTo(iso){const t=etToday();return Math.round((Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5);}
-(function(){const d=daysTo(EXAM_DATE);$('#countdown').textContent=d>1?`${d} days to the Final · Tue Dec 15`:d===1?'Final tomorrow · Tue Dec 15':d===0?'Final today':'Semester done';})();
+(function(){const d=daysTo(EXAM_DATE);$('#countdown').textContent=d>1?`${d} days to the Final · Tue Dec 15`:d===1?'Final tomorrow · Tue Dec 15':d===0?'Final today':'Final done';})();
 function topicStats(){return TOPICS.map(T=>{const s=S.stats[T.id]||{r:0,w:0};const tot=s.r+s.w;return {k:T.id,n:T.name,r:s.r,w:s.w,tot,pct:tot?Math.round(100*s.r/tot):null,weak:tot>=2&&s.r/tot<.7};});}
 
 /* =========================================================
@@ -1279,7 +1634,7 @@ GL_EXTRA.push(
 ['boltz','Egocentric content','Evidence about your own here and now: "here is an apple," not "an apple exists somewhere."'],
 );
 
-GL_EXTRA.push(...GL10,...GL15);
+GL_EXTRA.push(...GL10);
 const GLOSS=[...CARDS.map(c=>[c.t,c.term,c.def]),...GL_EXTRA].sort((a,b)=>a[1].localeCompare(b[1],'en',{sensitivity:'base'}));
 
 /* =========================================================
@@ -1308,7 +1663,7 @@ R.home=function(){
   $('#main').innerHTML=`<div class="stack fade">
   <section class="sheet"><h2>Choosing Wisely Gym</h2>
     <p class="lede">Your study base for PHIL 204 with Prof. Peeters. Each week is a unit with its lessons, quiz questions, calculation drills and short answers. Before an exam, open a week and press <b>Quiz prep</b>.</p>
-    <div class="key" style="margin-top:10px"><b>Final (Exam 3): Tue Dec 15, 1:30–4:00 pm</b>${d>0?` (${d} days)`:''}, regular classroom. The study guide is posted but <b>incomplete</b> (last updated 12.6). Techniques so far: voting procedures (Plurality, Hare, Coombs, Borda) and criteria (Majority, Public Enemy, Condorcet, Monotonicity). Philosophy: fine-tuning (Bayesian set-up, multiverse objection and inverse gambler's fallacy, selection effects), longtermism, statistics and the law. Not in the gym yet: Roberts on fine-tuning (Nov 4–6), longtermism (Nov 9–13), statistics and the law (Nov 16–20). Tell Claude <b>"add this week"</b> to add them.</div>
+    <div class="key" style="margin-top:10px"><b>Next: Exam 3 (final, cumulative), Tue Dec 15, 1:30–4:00 pm.</b> <b>New: Statistics and the Law (Nov 16–20)</b>, Thomson, Liability and Individualized Evidence. No slides were posted, so the lesson is built from the reading. <b>New: Voting (Nov 30–Dec 7)</b>, Taylor, Social Choice, Chapter 1, plus Prof. Peeters' slides L34–L36 (Coombs, the four study-guide criteria, two new calculation drills). The Exam 3 study guide is still marked incomplete; HW9 answers on Coombs and the criteria relations stay out until the key is posted. That covers every unit before the final. <b>New: a timed mock final</b> in the <a href="#" data-go="exams">Exams</a> tab, 120 minutes, every unit. Reading Day is Wed Dec 9. From your Exam 2: the philosophy short answers were the weak spot, so give the Short Answer Lab most of your time. When new material is added, tell Claude <b>"add this week"</b>.</div>
   </section>
   ${UNITS.slice().reverse().map(unitCard).join('')}
   <section class="sheet"><h3>Topic strength</h3>
@@ -1516,45 +1871,55 @@ const EXDEF={
      {n:5,title:'Argument in premise–conclusion form',pts:10,type:'sa',kinds:['pc']},
      {n:6,title:'Objection + reply, or explanation',pts:10,type:'sa',kinds:['or','ex']}]},
 };
-EXDEF.e3={title:'Mock Final (so far)',when:'Tue Dec 15',minutes:50,topics:SCOPES.e3.topics,
-   note:'Built from the incomplete Exam 3 study guide (12.6): voting procedures and criteria, plus fine-tuning. Longtermism and statistics and the law will be added when their units are. 50 minutes and 50 points is this gym\'s format, not the real exam\'s (2.5 hours).',
-   parts:[{n:1,title:'Voting procedures',pts:10,type:'calc',gens:['voting_methods']},
-     {n:2,title:'Head-to-head and Condorcet',pts:8,type:'calc',gens:['voting_condorcet']},
-     {n:3,title:'Fine-tuning: E vs E′',pts:8,type:'calc',gens:['fine_mu']},
-     {n:4,title:'Concepts',pts:4,type:'mc',count:4},
-     {n:5,title:'Argument in premise–conclusion form',pts:10,type:'sa',kinds:['pc','ex']},
-     {n:6,title:'Objection + reply, or explanation',pts:10,type:'sa',kinds:['or','ex']}]};
 EXDEF.e2.parts[1].gens.push('sim_frac'); EXDEF.e2.parts[2].gens.push('bb_bayes','bayes_multi','doom_ship','doom_br');
+/* ===== Mock final (Exam 3), cumulative · added Dec 4 ===== */
+const PRE1=['pascal','ev','moral','qaly','te','collective'], MID2=['harms','prob','bayes','doomsday','sim','boltz'], POST2=['fine','lt','law','vote'];
+EXDEF.final={title:'Mock final (Exam 3, cumulative)',when:'120 minutes · 100 points',minutes:120,topics:SCOPES.all.topics,
+  note:'Covers all 14 weeks. Each attempt has six calculations spread across the course, a concept question from every unit, and four written answers: one premise–conclusion and one objection or explanation from the Exam 1 and Exam 2 units, and two from the units since Exam 2 (fine-tuning, longtermism, statistics and the law, voting), which no exam has tested yet. <b>Estimated format:</b> no final study guide was posted on Canvas as of Dec 1, and the posted materials don\'t say how long the final is or that it is fully cumulative. So the length, points and mix are estimates scaled up from the Exam 1 and 2 mocks: 120 minutes (fits your 2-hour Tuesday block; the exam slot itself is 2.5 hours) and 100 points. Pace: about 8 minutes per calculation, 1 per concept question, 12 per written answer, 10 to check. Calculator allowed, phones not (Exam 1 study guide). Press Finish &amp; grade for the answer key: worked steps, explanations, model answers and rubrics.',
+  parts:[{n:1,title:'Decision tables, expected value & utility',pts:8,type:'calc',gens:['ev_twoact','dominance','oddie','ev_breakeven','util_solve','util_indiff','util_threshold']},
+    {n:2,title:'QALY, global utility, collective action & adding harms',pts:8,type:'calc',gens:['qaly_annual','qaly_onetime','qaly_maxtto','qaly_scores','te_global','kagan','norcross']},
+    {n:3,title:'Probability & Bayes',pts:8,type:'calc',gens:['prob_cards','prob_atleast','prob_seq','cond_prob','bayes_test','bayes_urn','hume','bayes_multi']},
+    {n:4,title:'Doomsday, simulation, Boltzmann brains & fine-tuning',pts:8,type:'calc',gens:['doom','doom_ship','doom_br','sim_frac','bb_bayes','fine_mu','fine_rob']},
+    {n:5,title:'Longtermism or statistics and the law',pts:8,type:'calc',gens:['lt_ev','law_base']},
+    {n:6,title:'Voting procedures',pts:8,type:'calc',gens:['vote_proc','voting_methods','voting_condorcet']},
+    {n:7,title:'Concepts: one question per unit',pts:12,type:'mc',strata:[['pascal','ev','moral'],['qaly'],['te','collective'],['harms'],['prob','bayes'],['doomsday'],['sim'],['boltz'],['fine'],['lt'],['law'],['vote']]},
+    {n:8,title:'Argument in premise–conclusion form (Exam 1 units)',pts:10,type:'sa',kinds:['pc'],topics:PRE1},
+    {n:9,title:'Objection + reply, or explanation (Exam 2 units)',pts:10,type:'sa',kinds:['or','ex'],topics:MID2},
+    {n:10,title:'Argument in premise–conclusion form (since Exam 2)',pts:10,type:'sa',kinds:['pc'],topics:POST2},
+    {n:11,title:'Objection + reply, or explanation (since Exam 2)',pts:10,type:'sa',kinds:['or','ex'],topics:POST2}]};
+const exMax=k=>EXDEF[k].parts.reduce((s,p)=>s+p.pts,0);
 function weightedPick(arr,topicOf){const w=arr.map(x=>{const s=S.stats[topicOf(x)]||{r:0,w:0};return ((s.w+1)/(s.r+1))*(FOCUS[topicOf(x)]||1);});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i];}return arr[arr.length-1];}
-function newAttempt(k){const E=EXDEF[k]; const items=E.parts.map(p=>{
+function newAttempt(k){const E=EXDEF[k]; const usedT=new Set(); const items=E.parts.map(p=>{
   if(p.type==='calc'){const g=weightedPick(p.gens,x=>GENS[x].topic); return {g,topic:GENS[g].topic,P:GENS[g].gen(pick([2,2,3]))};}
+  if(p.type==='mc'&&p.strata){const used=new Set(); const qs=p.strata.map(ts=>{let c=MCQ.map((m,i)=>i).filter(i=>ts.includes(MCQ[i].t)&&MCQ[i].d>=2&&!used.has(i)); if(!c.length) c=MCQ.map((m,i)=>i).filter(i=>ts.includes(MCQ[i].t)&&!used.has(i)); if(!c.length) return null; const i=pick(c); used.add(i); return i;}).filter(i=>i!=null); return {qs:qs.map(i=>({i,order:shuffle(MCQ[i].o.map((_,j)=>j))}))};}
   if(p.type==='mc'){const qs=shuffle(MCQ.map((m,i)=>i).filter(i=>E.topics.includes(MCQ[i].t)&&MCQ[i].d>=2)).slice(0,p.count); return {qs:qs.map(i=>({i,order:shuffle(MCQ[i].o.map((_,j)=>j))}))};}
-  const cand=SA.filter(s=>E.topics.includes(s.t)&&p.kinds.includes(s.type)); const s=weightedPick(cand,x=>x.t); return {sa:s.id,topic:s.t};});
+  const tp=p.topics||E.topics; let cand=SA.filter(s=>tp.includes(s.t)&&p.kinds.includes(s.type)&&!(p.topics&&usedT.has(s.t))); if(!cand.length) cand=SA.filter(s=>tp.includes(s.t)&&p.kinds.includes(s.type)); const s=weightedPick(cand,x=>x.t); usedT.add(s.t); return {sa:s.id,topic:s.t};});
   S.exams[k]={items,a:{},score:{},graded:false,left:E.minutes*60,at:Date.now()}; save();}
 const TIMERS={};
 R.exams=function(){
   const tot=k=>{const e=S.exams[k]; if(!e||!e.graded) return null; let t=0; EXDEF[k].parts.forEach((p,pi)=>{const v=parseFloat(e.score[pi]); if(!isNaN(v)) t+=Math.min(v,p.pts);}); return t;};
-  const card=k=>{const E=EXDEF[k],t=tot(k);return `<section class="sheet stack" style="gap:8px"><div class="lessonhead"><h3>${E.title}</h3><span class="src">${E.when} · ${t!=null?`<b>${t}/50</b> last graded`:'not graded yet'}</span></div><p class="small muted" style="margin:0">${E.note}</p><div class="row"><button class="btn primary" data-go="mock:${k}">Open</button></div></section>`;};
+  const card=k=>{const E=EXDEF[k],t=tot(k);return `<section class="sheet stack" style="gap:8px"><div class="lessonhead"><h3>${E.title}</h3><span class="src">${E.when} · ${t!=null?`<b>${t}/${exMax(k)}</b> last graded`:'not graded yet'}</span></div><p class="small muted" style="margin:0">${E.note}</p><div class="row"><button class="btn primary" data-go="mock:${k}">Open</button></div></section>`;};
   const fd=daysTo('2026-12-15');
   $('#main').innerHTML=`<div class="stack fade">
   <section class="sheet"><h2>Exams</h2><p class="lede">Timed practice in the course's format: technical questions like the homework, plus short written answers. Each attempt generates new questions, weighted toward your weak topics.</p></section>
-  ${card('e2')}
   <section class="sheet stack" style="gap:8px"><div class="lessonhead"><h3>Final exam</h3><span class="src">${FINAL.date}, ${FINAL.time}, ${FINAL.where} (syllabus)${fd>0?` · ${fd} days`:''}</span></div>
-    <p class="small muted" style="margin:0">Study guide posted 12.6 but marked incomplete: voting, fine-tuning, longtermism, statistics and the law. The mock below covers what's in the gym so far.</p></section>
-  ${card('e3')}
+    <p class="small muted" style="margin:0">The schedule now runs to the final: Statistics and the Law (Nov 16–20, added), Voting (Nov 30–Dec 7, added), Reading Day Wed Dec 9, final Tue Dec 15, 1:30–4:00 pm. The final's study guide isn't posted. Every unit is now in the Gym, and the cumulative mock final below is built from all of them. Tell Claude when the study guide is up.</p></section>
+  ${card('final')}
+  ${card('e2')}
   ${card('e1')}</div>`;
 };
 R.mock=function(k){k=EXDEF[k]?k:'e2'; R.mock.k=k; if(!S.exams[k]||!S.exams[k].items) newAttempt(k); renderExam(k);};
+function gradeNote(k){const ps=EXDEF[k].parts, au=ps.filter(p=>p.type!=='sa').map(p=>p.n), sa=ps.filter(p=>p.type==='sa').map(p=>p.n); return `Parts ${au[0]}–${au[au.length-1]} are auto-checked. For parts ${sa.slice(0,-1).join(', ')} and ${sa[sa.length-1]}, tick the rubric against the model answer and your score fills in.`;}
 function fmtT(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function renderExam(k){
   const E=EXDEF[k], st=S.exams[k], g=st.graded;
   $('#main').innerHTML=`<div class="stack fade">
   <section class="sheet"><div class="row" style="margin-bottom:8px"><button class="btn ghost" data-go="exams">← All exams</button></div><h2>${E.title}</h2><p class="lede">${E.note}</p></section>
-  <section class="sheet examhead"><div><div class="timer ${st.left<300?'low':''}" id="tm">${fmtT(st.left)}</div><span class="small muted">${E.minutes}-minute timer · 50 points</span></div>
+  <section class="sheet examhead"><div><div class="timer ${st.left<300?'low':''}" id="tm">${fmtT(st.left)}</div><span class="small muted">${E.minutes}-minute timer · ${exMax(k)} points</span></div>
    <div class="row"><button class="btn primary" id="tmgo">${TIMERS[k]?'Pause':'Start timer'}</button><button class="btn ghost" id="tmreset">Reset timer</button>
    <button class="btn" id="exgrade">${g?'Re-grade':'Finish & grade'}</button><button class="btn ghost" id="exnew">New attempt</button></div></section>
   ${E.parts.map((p,pi)=>partHTML(k,p,pi)).join('')}
-  <section class="sheet" id="exsum">${g?summaryHTML(k):'<p class="muted" style="margin:0">Press <b>Finish &amp; grade</b> when you\'re done. Parts 1–4 are auto-checked. For parts 5 and 6, tick the rubric against the model answer and your score fills in.</p>'}</section></div>`;
+  <section class="sheet" id="exsum">${g?summaryHTML(k):`<p class="muted" style="margin:0">Press <b>Finish &amp; grade</b> when you're done. ${gradeNote(k)}</p>`}</section></div>`;
   // restore + persist answers
   E.parts.forEach((p,pi)=>{const root=$('#part'+pi);
     if(p.type==='calc'){ wireChoices(root,(key,v)=>{st.a[pi+':'+key]=v;save();}); $$('input[data-pp]',root).forEach(inp=>{inp.value=st.a[pi+':n'+inp.dataset.pp]||'';inp.addEventListener('input',()=>{st.a[pi+':n'+inp.dataset.pp]=inp.value;save();});});
@@ -1575,7 +1940,7 @@ function renderExam(k){
 function partHTML(k,p,pi){
   const st=S.exams[k], it=st.items[pi], g=st.graded; let body='';
   if(p.type==='calc') body=`${probHTML(it.P,'x'+pi)}<div class="solbox" style="margin-top:10px"></div>`;
-  else if(p.type==='mc') body=it.qs.map((q,qi)=>{const m=MCQ[q.i];return `<div class="stack" style="gap:6px;margin-bottom:12px" ><p style="margin:0"><b>(${'abcd'[qi]})</b> ${m.q}</p><div class="choices" data-mq="${qi}">${q.order.map((i,j)=>`<button data-c="${i}"><span class="k">${'ABCD'[j]}</span><span>${m.o[i]}</span></button>`).join('')}</div>${g?`<p class="small muted" style="margin:0">${m.e}</p>`:''}</div>`;}).join('');
+  else if(p.type==='mc') body=it.qs.map((q,qi)=>{const m=MCQ[q.i];return `<div class="stack" style="gap:6px;margin-bottom:12px" ><p style="margin:0"><b>(${'abcdefghijklmnop'[qi]})</b> ${m.q}</p><div class="choices" data-mq="${qi}">${q.order.map((i,j)=>`<button data-c="${i}"><span class="k">${'ABCD'[j]}</span><span>${m.o[i]}</span></button>`).join('')}</div>${g?`<p class="small muted" style="margin:0">${m.e}${p.strata?` <span class="src">· ${TNAME[m.t]}</span>`:''}</p>`:''}</div>`;}).join('');
   else { const s=SA.find(x=>x.id===it.sa);
     body=`<p><b>${esc(s.q)}</b></p><p class="small muted">${FORMAT[s.type].tip}</p><textarea rows="9" placeholder="Your answer"></textarea>
     ${g?`<div class="key" style="margin-top:10px"><b>Model answer</b><div class="modelans">${esc(s.model)}</div><b>Rubric: tick what your answer actually says</b><ul class="rubric">${s.pts.map((x,i)=>`<li><label><input type="checkbox" data-r="${i}"> <span>${esc(x)}</span></label></li>`).join('')}</ul>
@@ -1586,12 +1951,12 @@ function autoGrade(k){const E=EXDEF[k],st=S.exams[k]; E.parts.forEach((p,pi)=>{c
   if(p.type==='calc'){const root=$('#part'+pi); const r=gradeProb(it.P,root,false); st.score[pi]=Math.round(p.pts*r.frac*2)/2; if(!st.graded) bump(it.topic,r.allOk,it.g);}
   if(p.type==='mc'){let s=0; it.qs.forEach((q,qi)=>{const ok=st.a[pi+':m'+qi]===MCQ[q.i].a; if(ok) s++; if(!st.graded) bump(MCQ[q.i].t,ok);}); st.score[pi]=s;}
   if(p.type==='sa'&&!(st.a[pi+':t']||'').trim()) st.score[pi]=0; });}
-function partTopic(k,pi){const p=EXDEF[k].parts[pi],it=S.exams[k].items[pi]; if(p.type==='calc') return it.topic; if(p.type==='sa') return it.topic; const ts=it.qs.map(q=>MCQ[q.i].t); return ts[0];}
+function partTopic(k,pi){const p=EXDEF[k].parts[pi],it=S.exams[k].items[pi]; if(p.type==='calc') return it.topic; if(p.type==='sa') return it.topic; const st=S.exams[k]; const miss=it.qs.find((q,qi)=>st.a[pi+':m'+qi]!==MCQ[q.i].a); return MCQ[(miss||it.qs[0]).i].t;}
 function summaryHTML(k){const E=EXDEF[k],st=S.exams[k]; let tot=0; const rows=E.parts.map((p,pi)=>{const v=parseFloat(st.score[pi]); const s=isNaN(v)?null:Math.min(v,p.pts); if(s!=null) tot+=s; return {p,pi,s};});
   const review=rows.filter(r=>r.s==null||r.s/r.p.pts<.7);
-  return `<h3>Score</h3><div class="row" style="align-items:baseline;gap:12px;margin:6px 0 10px"><span class="total">${tot}</span><span class="muted">/ 50 · ${Math.round(tot*2)}%</span></div>
+  return `<h3>Score</h3><div class="row" style="align-items:baseline;gap:12px;margin:6px 0 10px"><span class="total">${tot}</span><span class="muted">/ ${exMax(k)} · ${Math.round(100*tot/exMax(k))}%</span></div>
   ${rows.map(r=>`<div class="statrow"><span class="lbl">Q${r.p.n} ${esc(r.p.title)}</span><div class="bar"><i style="width:${r.s==null?0:100*r.s/r.p.pts}%;${r.s!=null&&r.s/r.p.pts<.7?'background:var(--fail)':''}"></i></div><span class="num">${r.s==null?'score?':r.s+'/'+r.p.pts}</span></div>`).join('')}
-  <h4>What to review</h4>${review.length?`<ul style="margin:0;padding-left:18px">${review.map(r=>{const t=partTopic(k,r.pi);return `<li>Q${r.p.n} (${esc(r.p.title)}): ${r.s==null?'tick the rubric above to score it. ':''}re-read <a href="#" data-go="learn:${t}">${TNAME[t]}</a>, then ${r.p.type==='calc'?`do three <a href="#" data-go="calc:${t}">Calculation Lab</a> problems`:r.p.type==='sa'?`rewrite it in the <a href="#" data-go="sa:${t}">Short Answer Lab</a>`:`run a <a href="#" data-go="quiz:${t}">topic quiz</a>`}.</li>`;}).join('')}</ul>`:'<p class="ok"><b>Every part is at 70% or above.</b> Start a new attempt, or spend the time on the quiz.</p>'}`;}
+  <h4>What to review</h4>${review.length?`<ul style="margin:0;padding-left:18px">${review.map(r=>{const t=partTopic(k,r.pi); if(r.p.strata){const it=st.items[r.pi]; const ms=[...new Set(it.qs.filter((q,qi)=>st.a[r.pi+':m'+qi]!==MCQ[q.i].a).map(q=>MCQ[q.i].t))]; return `<li>Q${r.p.n} (${esc(r.p.title)}): missed ${ms.map(x=>`<a href="#" data-go="learn:${x}">${TNAME[x]}</a>`).join(', ')||'none'}. Run a <a href="#" data-go="quiz:${ms[0]||t}">topic quiz</a> on each.</li>`;} return `<li>Q${r.p.n} (${esc(r.p.title)}): ${r.s==null?'tick the rubric above to score it. ':''}re-read <a href="#" data-go="learn:${t}">${TNAME[t]}</a>, then ${r.p.type==='calc'?`do three <a href="#" data-go="calc:${t}">Calculation Lab</a> problems`:r.p.type==='sa'?`rewrite it in the <a href="#" data-go="sa:${t}">Short Answer Lab</a>`:`run a <a href="#" data-go="quiz:${t}">topic quiz</a>`}.</li>`;}).join('')}</ul>`:'<p class="ok"><b>Every part is at 70% or above.</b> Start a new attempt, or spend the time on the quiz.</p>'}`;}
 
 /* boot */
 (function(){const h=(location.hash||'').slice(1); go(R[h]&&h!=='mock'?h:'home');})();
