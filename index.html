@@ -1578,6 +1578,54 @@ GL10.push(
 );
 
 
+/* ===== Dec 14: Final format (from a classmate's description) — 1.1 ballot count, 1.2 criteria, 2 = two of three essays ===== */
+VOTE.seqpair=function(B,agenda){let cur=agenda[0];const log=[];for(let i=1;i<agenda.length;i++){const ch=agenda[i];const [a,b]=VOTE.h2h(B,cur,ch);const w=a>b?cur:ch;log.push(`${cur} v ${ch}: ${a}–${b} → ${w} goes on`);cur=w;}return {winner:cur,tie:false,log};};
+VOTE.copeland=function(B,C){const s={};C.forEach(x=>s[x]=0);const log=[];for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const x=C[i],y=C[j];const [a,b]=VOTE.h2h(B,x,y);if(a>b)s[x]++;else if(b>a)s[y]++;else{s[x]+=.5;s[y]+=.5;}log.push(`${x} v ${y}: ${a}–${b} → point to ${a>b?x:b>a?y:'both (½ each)'}`);}const t=VOTE.top(s);return {winner:t.w[0],tie:t.tie,scores:s,log};};
+const VM={plurality:['Plurality',(B,C)=>VOTE.plurality(B,C)],hare:['Hare',(B,C)=>VOTE.runoff(B,C,'hare')],coombs:['Coombs',(B,C)=>VOTE.runoff(B,C,'coombs')],borda:['Borda count',(B,C)=>VOTE.borda(B,C)],seqpair:['Sequential pairwise',(B,C)=>VOTE.seqpair(B,C)],copeland:['Pairwise comparisons (Copeland)',(B,C)=>VOTE.copeland(B,C)]};
+function oddSchedule(C,types,maxN){const B=shuffle(PERMS(C)).slice(0,types).map(o=>({n:ri(1,maxN),order:o}));if(VOTE.total(B)%2===0)B[0].n++;return B;}
+function allClean(B,C){const r={};for(const k in VM){r[k]=VM[k][1](B,C);if(r[k].tie)return null;}return r;}
+GENS.final_count={topic:"vote",name:"Final §1.1: count one schedule six ways",gen(L){
+  let B,C,r;for(let t=0;t<3000;t++){C=pick(VNAMES).slice(0,L===1?3:4);B=oddSchedule(C,L===1?3:4,L===3?13:9);r=allClean(B,C);if(r&&(L===1||new Set(Object.values(r).map(x=>x.winner)).size>=(L===3?3:2)))break;}
+  const parts=Object.keys(VM).map(k=>({label:`${VM[k][0]} winner`,kind:"choice",options:C,answer:C.indexOf(r[k].winner)}));
+  parts.push({label:`Borda score of ${r.borda.winner} (n points for 1st … 1 for last)`,answer:r.borda.scores[r.borda.winner]});
+  return {prompt:`<p>Preference schedule (${VOTE.total(B)} voters):</p>`+scheduleHTML(B)+`<p class="small muted">Find the winner under each method. Sequential pairwise uses the agenda ${C.join(', ')} (first two face off, the survivor meets the next). Pairwise comparisons: every pair goes head-to-head, 1 point per win, most points wins.</p>`,
+    parts,steps:[`Majority = more than half of ${VOTE.total(B)} = ${Math.floor(VOTE.total(B)/2)+1}+ votes.`,`Plurality: ${r.plurality.log[0]} → ${r.plurality.winner}`,...r.hare.log.map(s=>`Hare: ${s}`),...r.coombs.log.map(s=>`Coombs: ${s}`),r.borda.log[0]+` → ${r.borda.winner}`,...r.seqpair.log.map(s=>`Sequential pairwise: ${s}`),`Pairwise comparisons: ${r.copeland.log.join('; ')} → points ${C.map(x=>x+' '+r.copeland.scores[x]).join(', ')} → ${r.copeland.winner}`]};
+}};
+function moveUp(B,w,bi){const B2=B.map(b=>({n:b.n,order:b.order.slice()}));const o=B2[bi].order;const k=o.indexOf(w);o.splice(k,1);o.splice(k-1,0,w);return B2;}
+GENS.final_criteria={topic:"vote",name:"Final §1.2: is a criterion violated here?",gen(L){
+  const yn=["Yes, violated","No"];
+  if(L===1||(L===2&&Math.random()<.5)){ // majority / public enemy on one schedule
+    let B,C,m,res,N,f,l;for(let t=0;t<4000;t++){C=pick(VNAMES).slice(0,ri(3,4));B=oddSchedule(C,ri(3,4),9);m=pick(['plurality','hare','coombs','borda']);res=VM[m][1](B,C);if(res.tie)continue;N=VOTE.total(B);f=VOTE.firsts(B,C);l=VOTE.lasts(B,C);const intr=C.some(x=>f[x]>N/2)||C.some(x=>l[x]>N/2);if(intr||Math.random()<.15)break;}
+    const mx=C.find(x=>f[x]>N/2),px=C.find(x=>l[x]>N/2);const w=res.winner;
+    return {prompt:`<p>Preference schedule (${N} voters), counted with <b>${VM[m][0]}</b>:</p>`+scheduleHTML(B),
+      parts:[{label:`${VM[m][0]} winner`,kind:"choice",options:C,answer:C.indexOf(w)},{label:"Majority criterion violated in this election?",kind:"choice",options:yn,answer:mx&&mx!==w?0:1},{label:"Public Enemy criterion violated in this election?",kind:"choice",options:yn,answer:px&&px===w?0:1}],
+      steps:[...res.log,`First places: ${C.map(x=>x+' '+f[x]).join(', ')}. ${mx?`${mx} has a majority (${f[mx]} of ${N}), so Majority requires ${mx} to win: ${mx===w?'it does, no violation':'it doesn\'t, VIOLATION'}.`:'Nobody has a majority of first places, so Majority can\'t be violated here.'}`,`Last places: ${C.map(x=>x+' '+l[x]).join(', ')}. ${px?`${px} has a majority of last places, so ${px} must not win: ${px===w?'it does, VIOLATION':'it doesn\'t, no violation'}.`:'Nobody has a majority of last places, so Public Enemy can\'t be violated here.'}`,`One election can show a method <i>violates</i> a criterion; it can never show the method <i>satisfies</i> it.`]};}
+  // monotonicity: before/after, winner moved up on one column
+  const want=L===3||Math.random()<.6;let B,C,m,w,B2,w2,bi;
+  for(let t=0;t<40000;t++){C=pick(VNAMES).slice(0,3);B=oddSchedule(C,ri(3,4),12);m=pick(['hare','coombs','hare']);const r=VM[m][1](B,C);if(r.tie)continue;w=r.winner;const cand=B.map((b,i)=>i).filter(i=>B[i].order[0]!==w);if(!cand.length)continue;bi=pick(cand);B2=moveUp(B,w,bi);const r2=VM[m][1](B2,C);if(r2.tie)continue;w2=r2.winner;if((w2!==w)===want)break;}
+  return {prompt:`<p><b>${VM[m][0]}</b>. Straw poll:</p>`+scheduleHTML(B)+`<p>Before the real vote, the ${B[bi].n} voter${B[bi].n>1?'s':''} in column ${bi+1} move <b>${w}</b> up one place (nothing else changes):</p>`+scheduleHTML(B2),
+    parts:[{label:"Winner of the straw poll",kind:"choice",options:C,answer:C.indexOf(w)},{label:"Winner of the real vote",kind:"choice",options:C,answer:C.indexOf(w2)},{label:"Does this show a Monotonicity violation?",kind:"choice",options:yn,answer:w2!==w?0:1}],
+    steps:[...VM[m][1](B,C).log.map(s=>'Straw poll: '+s),...VM[m][1](B2,C).log.map(s=>'Real vote: '+s),w2!==w?`${w} won, gained support only, then lost → monotonicity VIOLATED.`:`${w} still wins → no violation in this example (that doesn't prove ${VM[m][0]} is monotone).`]};
+}};
+GEN_IDS.push("final_count","final_criteria");
+LESSONS.vote.html+=`<div class="sec"><h3>Final format (from a classmate who already sat it)</h3><p class="small muted">Not from Prof. Peeters: this is what a classmate texted after taking it. <b>§1.1</b> count one ballot set with plurality, Hare, Coombs, Borda and pairwise. <b>§1.2</b> check whether a voting system satisfies Majority, Public Enemy and Monotonicity. <b>§2</b> answer two of three: fine-tuning / multiverse, longtermism, statistical vs individualized evidence. Drill §1 in the Calculation Lab (the two "Final §1" drills) and §2 in the Short Answer Lab.</p>
+<p><b>Which "pairwise"?</b> The text doesn't say. Taylor's reading has <b>sequential pairwise</b>: a fixed agenda, first two go head-to-head, the winner meets the next, the last survivor wins. Many courses instead mean <b>pairwise comparisons</b>: every pair goes head-to-head, 1 point per win (½ each for a tie), most points wins. The drills ask both; read the exam's wording and use the one it describes.</p>
+${dtable(["Majority","Public Enemy","Condorcet","Monotonicity"],[["Plurality","Yes","No","No","Yes"],["Borda","No","Yes","No","Yes"],["Hare","Yes","Yes","No","No"],["Coombs","Yes","Yes","No","No"],["Sequential pairwise","Yes","Yes","Yes","Yes"],["Pairwise comparisons","Yes","Yes","Yes","Yes"]])}
+<p class="small muted">Plurality, Borda and Hare rows: slide L36. Coombs and pairwise rows are <b>not from a key</b> (I couldn't open the HW9 key): they were checked by computer on 60,000 random elections with an odd number of voters. Every "No" has counterexamples; every "Yes" had none. Sequential pairwise still fails Pareto (Taylor).</p>
+<p><b>How to answer §1.2.</b> "Violates" needs <b>one counterexample</b>: a schedule where the criterion's candidate should win (or must not) and the method says otherwise. "Satisfies" needs a <b>reason that works for every election</b>:</p>
+<ul><li><b>Hare / Coombs, Majority:</b> both check for a majority before every elimination, so a majority candidate wins in round 1.</li>
+<li><b>Hare, Public Enemy:</b> a candidate with a majority of last places has fewer than half the firsts in every round; when two remain, the other is ranked above it by that majority, so it loses. <b>Coombs:</b> it has the most last places, so it's eliminated first (unless someone else already has a majority).</li>
+<li><b>Pairwise (either kind), Majority + Public Enemy:</b> a majority-first candidate beats everyone head-to-head; a majority-last candidate loses every head-to-head.</li>
+<li><b>Pairwise, Monotonicity:</b> moving the winner up can only win it more head-to-head votes, never fewer.</li>
+<li><b>Hare / Coombs, Monotonicity fail:</b> moving x up can change who is eliminated first, which changes who x meets at the end (L35 example: C wins 18–11, four voters move C up, B wins 15–14).</li>
+<li><b>Plurality, Public Enemy fail:</b> 2000 Florida-style split. <b>Borda, Majority fail:</b> a candidate first on a bare majority but last everywhere else loses on points.</li></ul></div>`;
+MCQ.push(
+{t:"vote",d:2,q:"Does the Coombs method satisfy the Majority criterion?",o:["Yes: it checks for a majority of first places before every elimination","No: it eliminates by last places, so a majority winner can be knocked out","Only with 3 candidates","Only if there is a Condorcet winner"],a:0,e:"Coombs eliminates by most last places, but only when nobody has a majority of firsts. A majority candidate wins in round 1."},
+{t:"vote",d:2,q:"Sequential pairwise with an agenda, 3 candidates: A v B first, the winner meets C. Who can never lose under this method?",o:["The plurality winner","A Condorcet winner, if there is one","The candidate listed last","The Borda winner"],a:1,e:"A Condorcet winner beats everyone head-to-head, so whoever it meets, it survives. That's why sequential pairwise satisfies Condorcet (and so Majority)."},
+{t:"vote",d:3,q:"To show Hare satisfies Majority, what do you need?",o:["One election where the majority candidate wins","An argument that works for every election","A computer search","The Borda scores"],a:1,e:"One example only shows a violation. 'Satisfies' needs a general reason: Hare checks for a majority first, so a majority candidate wins immediately."},
+{t:"vote",d:2,q:"Which pair of methods violates Monotonicity?",o:["Plurality and Borda","Hare and Coombs","Pairwise comparisons and Borda","Plurality and sequential pairwise"],a:1,e:"Both run elimination rounds; moving a candidate up can change who's eliminated first and hand the final to someone else."}
+);
+
 UNITS.push({wk:14,dates:'Nov 30–Dec 7',title:'Voting',topics:['vote'],work:'HW9 due Mon Dec 7 · Reading Day Wed Dec 9 · Final exam Tue Dec 15, 1:30–4:00 pm',read:'Taylor 2008, Social Choice (Ch. 1) · slides L34–L36'});
 Object.assign(FOCUS,{vote:1.6});
 
@@ -1663,7 +1711,7 @@ R.home=function(){
   $('#main').innerHTML=`<div class="stack fade">
   <section class="sheet"><h2>Choosing Wisely Gym</h2>
     <p class="lede">Your study base for PHIL 204 with Prof. Peeters. Each week is a unit with its lessons, quiz questions, calculation drills and short answers. Before an exam, open a week and press <b>Quiz prep</b>.</p>
-    <div class="key" style="margin-top:10px"><b>Next: Exam 3 (final, cumulative), Tue Dec 15, 1:30–4:00 pm.</b> <b>New: Statistics and the Law (Nov 16–20)</b>, Thomson, Liability and Individualized Evidence. No slides were posted, so the lesson is built from the reading. <b>New: Voting (Nov 30–Dec 7)</b>, Taylor, Social Choice, Chapter 1, plus Prof. Peeters' slides L34–L36 (Coombs, the four study-guide criteria, two new calculation drills). The Exam 3 study guide is still marked incomplete; HW9 answers on Coombs and the criteria relations stay out until the key is posted. That covers every unit before the final. <b>New: a timed mock final</b> in the <a href="#" data-go="exams">Exams</a> tab, 120 minutes, every unit. Reading Day is Wed Dec 9. From your Exam 2: the philosophy short answers were the weak spot, so give the Short Answer Lab most of your time. When new material is added, tell Claude <b>"add this week"</b>.</div>
+    <div class="key" style="margin-top:10px"><b>Next: Exam 3 (final), Tue Dec 15, 1:30–4:00 pm.</b> <b>Format (from a classmate):</b> §1.1 count one ballot set with plurality, Hare, Coombs, Borda and pairwise; §1.2 check Majority, Public Enemy and Monotonicity; §2 two essays out of fine-tuning/multiverse, longtermism, statistical vs individualized evidence. Start with <a href="#" data-go="exams">Mock Final: classmate's format</a> and the two "Final §1" drills in the <a href="#" data-go="calc:vote">Calculation Lab</a>. <b>New: Statistics and the Law (Nov 16–20)</b>, Thomson, Liability and Individualized Evidence. No slides were posted, so the lesson is built from the reading. <b>New: Voting (Nov 30–Dec 7)</b>, Taylor, Social Choice, Chapter 1, plus Prof. Peeters' slides L34–L36 (Coombs, the four study-guide criteria, two new calculation drills). The Exam 3 study guide is still marked incomplete; HW9 answers on Coombs and the criteria relations stay out until the key is posted. That covers every unit before the final. <b>New: a timed mock final</b> in the <a href="#" data-go="exams">Exams</a> tab, 120 minutes, every unit. Reading Day is Wed Dec 9. From your Exam 2: the philosophy short answers were the weak spot, so give the Short Answer Lab most of your time. When new material is added, tell Claude <b>"add this week"</b>.</div>
   </section>
   ${UNITS.slice().reverse().map(unitCard).join('')}
   <section class="sheet"><h3>Topic strength</h3>
@@ -1887,6 +1935,13 @@ EXDEF.final={title:'Mock final (Exam 3, cumulative)',when:'120 minutes · 100 po
     {n:9,title:'Objection + reply, or explanation (Exam 2 units)',pts:10,type:'sa',kinds:['or','ex'],topics:MID2},
     {n:10,title:'Argument in premise–conclusion form (since Exam 2)',pts:10,type:'sa',kinds:['pc'],topics:POST2},
     {n:11,title:'Objection + reply, or explanation (since Exam 2)',pts:10,type:'sa',kinds:['or','ex'],topics:POST2}]};
+EXDEF.ffmt={title:'Mock Final: classmate\'s format',when:'Tue Dec 15 · 1:30–4:00 pm',minutes:150,topics:['vote','fine','lt','law'],
+  note:'Follows what a classmate texted after taking it: §1.1 a ballot count with every method, §1.2 criteria checks, §2 two essays from fine-tuning/multiverse, longtermism, statistical vs individualized evidence. Point values and timing aren\'t known, so these are guesses (timer = the exam slot). On the real exam you pick two of three essays; here two are drawn for you, so do the third in the Short Answer Lab.',
+  parts:[{n:'1.1',title:'Ballot count: plurality, Hare, Coombs, Borda, pairwise',pts:20,type:'calc',gens:['final_count']},
+    {n:'1.2a',title:'Criteria: Majority, Public Enemy, Monotonicity',pts:10,type:'calc',gens:['final_criteria']},
+    {n:'1.2b',title:'Criteria: Majority, Public Enemy, Monotonicity',pts:10,type:'calc',gens:['final_criteria']},
+    {n:'2a',title:'Essay (fine-tuning / longtermism / statistical evidence)',pts:30,type:'sa',kinds:['pc','ex','or'],topics:['fine','lt','law']},
+    {n:'2b',title:'Essay (a different topic)',pts:30,type:'sa',kinds:['pc','ex','or'],topics:['fine','lt','law']}]};
 const exMax=k=>EXDEF[k].parts.reduce((s,p)=>s+p.pts,0);
 function weightedPick(arr,topicOf){const w=arr.map(x=>{const s=S.stats[topicOf(x)]||{r:0,w:0};return ((s.w+1)/(s.r+1))*(FOCUS[topicOf(x)]||1);});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i];}return arr[arr.length-1];}
 function newAttempt(k){const E=EXDEF[k]; const usedT=new Set(); const items=E.parts.map(p=>{
@@ -1904,6 +1959,7 @@ R.exams=function(){
   <section class="sheet"><h2>Exams</h2><p class="lede">Timed practice in the course's format: technical questions like the homework, plus short written answers. Each attempt generates new questions, weighted toward your weak topics.</p></section>
   <section class="sheet stack" style="gap:8px"><div class="lessonhead"><h3>Final exam</h3><span class="src">${FINAL.date}, ${FINAL.time}, ${FINAL.where} (syllabus)${fd>0?` · ${fd} days`:''}</span></div>
     <p class="small muted" style="margin:0">The schedule now runs to the final: Statistics and the Law (Nov 16–20, added), Voting (Nov 30–Dec 7, added), Reading Day Wed Dec 9, final Tue Dec 15, 1:30–4:00 pm. The final's study guide isn't posted. Every unit is now in the Gym, and the cumulative mock final below is built from all of them. Tell Claude when the study guide is up.</p></section>
+  ${card('ffmt')}
   ${card('final')}
   ${card('e2')}
   ${card('e1')}</div>`;
