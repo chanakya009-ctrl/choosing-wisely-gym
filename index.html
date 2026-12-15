@@ -160,6 +160,7 @@ details summary{cursor:pointer;font-weight:600}
       <button role="tab" data-tab="sa">Short Answer Lab</button>
       <button role="tab" data-tab="quiz">Quiz</button>
       <button role="tab" data-tab="exams">Exams</button>
+      <button role="tab" data-tab="notes">📝 Notes</button>
       <button role="tab" data-tab="write">Write It ✍️</button>
     </nav>
   </div>
@@ -1826,7 +1827,7 @@ R.write=function(){
   if(!WCUR||(WSEC!=='all'&&WCUR.sec!==WSEC)){WCUR=WMODE==='copy'?wNextCopy():wNext();WREV=false;}
   const c=WCUR,st=wst(c.id),boxes=['to learn','1 clean write','2 clean writes','locked in'];
   $('#main').innerHTML=`<div class="stack fade">
-  <section class="sheet"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Write It</h2><div class="row"><button class="btn primary" id="wall">📋 See all questions + answers</button><button class="btn" id="wsheet">Cheat sheet</button></div></div>
+  <section class="sheet"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Write It</h2><div class="row"><button class="btn primary" id="wnotes">📝 Notes</button><button class="btn" id="wall">📋 See all questions + answers</button><button class="btn" id="wsheet">Cheat sheet</button></div></div>
    <div class="tlist" style="margin:6px 0 10px"><button data-wm="copy" aria-pressed="${WMODE==='copy'}">✍️ Copy ideal answers<span class="st">read it, write it out by hand</span></button><button data-wm="test" aria-pressed="${WMODE==='test'}">🧠 Test me<span class="st">write from memory, then check</span></button></div>
    ${WMODE==='copy'?`<p class="lede">Copy mode: each card shows the <b>ideal answer</b> the way you'd want it on the exam. Write it out by hand, word for word or as tight notes, then hit "Copied". Start with ★ Ideal exam answers, then the notes sections.</p>`:''}
    <p class="lede" ${WMODE==='copy'?'hidden':''}>Get a blank sheet of paper. Read the prompt, write everything from memory <b>by hand</b>, then reveal and tick only what you actually wrote. Cards you miss come back first; a card is "locked in" after you nail it three times.</p>
@@ -1840,6 +1841,7 @@ R.write=function(){
   $$('[data-wm]').forEach(b=>b.onclick=()=>{WMODE=b.dataset.wm;WCUR=null;R.write();});
   $('#wsheet').onclick=()=>{WVIEW='sheet';R.write();};
   $('#wall').onclick=()=>{WVIEW='all';R.write();};
+  $('#wnotes').onclick=()=>go('notes');
   if(WMODE==='copy'){$('#wcopied').onclick=()=>{const s=Object.assign({},wst(c.id));s.copied=(s.copied||0)+1;s.last=s.last||0;S.write[c.id]=s;save();toast('Nice. Next one');WCUR=wNextCopy();R.write();};$('#wskip').onclick=()=>{const all=WALL.filter(x=>WSEC==='all'||x.sec===WSEC);WCUR=all[(all.indexOf(c)+1)%all.length];R.write();};return;}
   $('#wtime').onclick=()=>{clearInterval(WTIMER);WT0=Date.now();WTIMER=setInterval(()=>{const el=$('#wclock');if(!el){clearInterval(WTIMER);return;}const left=Math.max(0,c.secs-(Date.now()-WT0)/1000);el.textContent=left>0?`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')} left`:'Time! Finish your sentence and reveal.';if(!left)clearInterval(WTIMER);},250);};
   const reveal=()=>{WREV=true;clearInterval(WTIMER);$('#wans').innerHTML=`<div class="key fade"><b>Tick what's on your paper (the idea counts, not the exact words):</b>
@@ -1851,6 +1853,67 @@ R.write=function(){
   if(!WREV) $('#wrev').onclick=reveal; else reveal();
 };
 
+R.notes=function(){$('#main').innerHTML=`<div class="stack fade"><section class="sheet"><h2 style="margin-top:0">📝 Notes to write out</h2><p class="small muted">Everything important on one page. Copy it into your notebook top to bottom. Every number checked in code; sources: slides L27–L37, HW9 key, Exam 3 study guide. Final: Tue Dec 15, 1:30–4:00 pm. Calculator OK, no phone.</p></section>
+<section class="sheet"><h3>§1.1 Voting procedures</h3><ul>
+<li><b>Majority</b> = MORE than half of N (37 voters → 19+). Hare &amp; Coombs: check for a majority before EVERY round.</li>
+<li><b>Plurality:</b> most first places wins.</li>
+<li><b>Hare:</b> no majority → eliminate FEWEST first places → move their ballots to each voter's next remaining choice → repeat.</li>
+<li><b>Coombs:</b> no majority → eliminate MOST LAST places → repeat. Tie for most lasts → the method doesn't say: state it and show both branches (HW9 key).</li>
+<li><b>Borda:</b> n pts for 1st … 1 for last. 4 candidates: 4·#1st + 3·#2nd + 2·#3rd + 1·#4th. (Taylor: n−1 … 0, same winner.)</li>
+<li><b>Pairwise comparison:</b> every head-to-head (4 candidates → 6). Win = 1 pt, tie = ½. Most points wins. A Condorcet winner always wins.</li></ul>
+<p><b>Worked example (L37): 14 ABCD · 10 CBDA · 8 DCBA · 4 BDCA · 1 CDBA</b></p><ul>
+<li>Plurality: A 14 (B 4, C 11, D 8) → <b>A</b></li>
+<li>Hare: B out → D 12; C out → D 23 → <b>D</b></li>
+<li>Coombs: A out (23 lasts); D out (24 lasts); C beats B 19–18 → <b>C</b></li>
+<li>Borda: A 79, B 106, C 104, D 81 → <b>B</b></li>
+<li>Pairwise: B, C, D each beat A 23–14; C>B 19–18; B>D 28–9; C>D 25–12 → C 3, B 2, D 1, A 0 → <b>C</b></li></ul></section>
+<section class="sheet"><h3>§1.2 Voting criteria</h3><ul>
+<li><b>Majority:</b> majority of first places → must win.</li>
+<li><b>Public Enemy:</b> majority of LAST places → must NOT win.</li>
+<li><b>Condorcet:</b> beats everyone head-to-head → must win.</li>
+<li><b>Monotonicity:</b> x wins + ballots change only in x's favour → x still wins.</li>
+<li><b>IIA:</b> x wins + a LOSING candidate drops out → x still wins.</li></ul>
+<div class="tablewrap"><table class="dt"><thead><tr><th></th><th>Maj</th><th>PE</th><th>Cond</th><th>Mono</th><th>IIA</th></tr></thead><tbody>
+<tr><th>Plurality</th><td>Y</td><td>N</td><td>N</td><td>Y</td><td>N</td></tr><tr><th>Borda</th><td>N</td><td>Y</td><td>N</td><td>Y</td><td>N</td></tr>
+<tr><th>Hare</th><td>Y</td><td>Y</td><td>N</td><td>N</td><td>N</td></tr><tr><th>Pairwise</th><td>Y</td><td>Y</td><td>Y</td><td>Y</td><td>N</td></tr></tbody></table></div>
+<ul><li><b>Arrow's theorem:</b> no system satisfies all criteria.</li>
+<li><b>Coombs:</b> Majority ✓ (if it checks first); Public Enemy ✓ (PE never has a majority of firsts; eliminated first).</li>
+<li><b>Violates</b> = ONE counterexample. <b>Satisfies</b> = an argument for EVERY election (e.g. Hare checks for a majority first → majority candidate wins round 1).</li>
+<li><b>Hare fails Monotonicity:</b> 7 ABC, 8 BCA, 10 CAB, 4 ACB → B out → C wins 18–11. The 4 ACB switch to CAB (only helps C) → A 7, B 8, C 14 → A out → B wins 15–14.</li>
+<li><b>Pairwise fails IIA:</b> 9 ACDB, 11 BACD, 7 DBCA, 6 CADB, 3 DCBA → A wins (2 pts). D drops out → B wins (1.5).</li>
+<li><b>Plurality fails Public Enemy:</b> 4 ABC, 3 BCA, 3 CBA → A wins with 4 firsts but is last on 6 of 10.</li>
+<li><b>Borda fails Majority:</b> 3 ABC, 2 BCA → A has a majority, but Borda A 11 &lt; B 12.</li>
+<li><b>Condorcet ⇒ Majority</b> (a majority winner beats everyone head-to-head); not the reverse (plurality).</li>
+<li><b>Condorcet ⇏ Public Enemy:</b> with no Condorcet winner, a Condorcet method could still pick a public enemy (1 ABCD, 1 BCAD, 1 CABD → a "perverse" method picks D).</li></ul></section>
+<section class="sheet"><h3>§2 Fine-tuning / multiverse</h3><ul>
+<li><b>Set-up:</b> F = constants in a narrow life-permitting range; D = designer; C = chance. Claim 1: Pr(F|D) ≫ Pr(F|C). Claim 2: if Pr(E|H1) ≫ Pr(E|H2), E is strong evidence for H1. ∴ F is strong evidence for D over C.</li>
+<li><b>Multiverse objection:</b> many universes → one is bound to be fine-tuned. <b>Inverse gambler's fallacy</b> (White): billions of flippers explain why SOMEONE got 50 heads, not why JP did. Many universes raise Pr(some universe is fine-tuned), not Pr(THIS one is).</li>
+<li><b>Fishing net:</b> 5 fish all &gt;10cm → Pr(E|L) ≫ Pr(E|S). Net with 11cm holes (N): Pr(E|L&amp;N) = Pr(E|S&amp;N) → no evidence. <b>Requirement of total evidence:</b> count how the data was gathered.</li>
+<li><b>Firing squad:</b> 30 marksmen, you survive. With O (you're around): Pr(E|D&amp;O) = Pr(E|C&amp;O), yet you SHOULD suspect your friend → conditionalizing on your existence gets the wrong answer. Exam Q: is fine-tuning more like fishing or the firing squad?</li>
+<li><b>Response #1:</b> is the method of observation probabilistically related to the hypotheses? Own net → no → no evidence. Dock net made for that lake → yes → evidence.</li>
+<li><b>Response #2:</b> we always knew we exist; the NEW evidence is that the laws are stringent (S). Ask: Pr(S|D) &gt; Pr(S|C)? Urn: only 2 "1"s in 10,000 → a looker finds one, a random draw almost never does. (= conditionalize on the laws, not our existence.)</li></ul></section>
+<section class="sheet"><h3>§2 Longtermism</h3><ul>
+<li><b>Roots:</b> Singer's shallow pond (not saving the child is wrong ≈ not donating to famine relief). GiveWell: bednets ≈ $3,000 per life.</li>
+<li><b>Argument:</b> C1 strong obligation to prevent terrible outcomes; C2 do the most good; C3 future people matter as much as present; C4 premature extinction is very, very bad → prioritize cutting extinction risk.</li>
+<li><b>Assumptions:</b> maximize expected utility · temporal indifference · causal potency · vastness. (Scope narrow/wide × strength weak/strong.)</li>
+<li><b>$3bn example:</b> bednets 3×10⁹ / 3,000 = 1,000,000 lives. Asteroids: risk 2×10⁻⁶ → 1×10⁻⁶, 10¹⁴ future people: 10⁻⁶ × 10¹⁴ = 10⁸ lives → $30 per life, 100× better.</li>
+<li><b>Modelling risk (urn 8 blue / 2 red; Option 2 = 100 years 5% better = 5 yrs):</b><br>#1 one-shot: 0.1 × 100 = 10 yrs &gt; 5 → huge EV.<br>#2 repeating risk, cut forever: ≈ 4 → 9 yrs, gain ≈ 5 → a wash, much more modest.<br>#3 cut for only 2 draws: gain ≈ 0.95 yr → barely anything.</li>
+<li><b>Time of perils</b> (Sagan): if this era is uniquely dangerous and survival → long safe future, cutting risk now is hugely valuable again.</li>
+<li><b>Fanaticism:</b> EU maximizers always trade for a smaller chance at more. Replies: value may be bounded; ignore tiny enough probabilities. Devil's tickets: ×10 years at ×0.999 each trade; after 50,000 trades probability &lt; 1 in 10²¹.</li></ul></section>
+<section class="sheet"><h3>§2 Statistical vs individualized evidence</h3><ul>
+<li><b>Belief</b> on/off; <b>credence</b> 0–1. <b>Lockean thesis:</b> believe p iff credence is high enough.</li>
+<li><b>Bus cases:</b> Case 1 (statistical) 80% of blue buses → .80. Case 2 (witness, 90% reliable, company runs 30%): .3×.9 / (.3×.9 + .7×.1) = .27/.34 ≈ .79. Lower credence, yet liability seems OK only in case 2.</li>
+<li><b>Dog park:</b> Smith owns 19/20 dogs (95%, statistical) → not liable. Irving: expert 90% sure it was a Collie, all Collies are Irving's (individualized) → liable. But Smith's verdict would be MORE accurate. Two options: an epistemic problem or a practical one.</li>
+<li><b>Sensitivity:</b> if the OTHER party did it, would I still have this evidence? Smith: yes → insensitive. Irving: no → sensitive. <b>Improved Lockean:</b> high credence AND sensitive evidence; convict only if you ought to believe guilt.</li>
+<li><b>Worries:</b> plane case ("this plane won't crash" is fine but insensitive). <b>Epistemic fetishism:</b> you'd pick St Jude (95%, statistical) over Inspira (92%, individualized), so why should courts care?</li>
+<li><b>Incentives reply:</b> law should incentivize good behaviour. Prison yard (99 of 100 attack): statistical evidence makes the reluctant prisoner 99% "guilty" either way → no reason to stay out. Sensitive evidence tracks what you did.</li>
+<li><b>Open questions:</b> does it work for the dog-park/bus cases? Spouse case: which counterfactual counts?</li></ul></section>
+<section class="sheet"><h3>§2 Essay skeletons (pick 2 of 3)</h3><ul>
+<li><b>Fine-tuning:</b> set-up → objection (multiverse or selection effect) → cases (coin / net / squad) → your side via Response #1 or #2.</li>
+<li><b>Longtermism:</b> what it is + 4 claims → $3bn numbers → models #1/#2/#3 → time of perils (+ fanaticism) → verdict.</li>
+<li><b>Statistics &amp; law:</b> Smith vs Irving puzzle → sensitivity + improved Lockean → fetishism/plane → incentives → verdict.</li></ul>
+<p class="small muted">Full model essays: Write It → 📋 See all questions + answers → ★ Ideal exam answers.</p></section>
+</div>`;};
 R.home=function(){
   const st=Object.fromEntries(topicStats().map(x=>[x.k,x])); const all=topicStats(); const weak=all.filter(x=>x.weak);
   const unitCard=u=>`<section class="sheet day"><div class="date">Week ${u.wk}<span>${u.dates}<br>${esc(u.work)}</span></div><div class="stack" style="gap:8px">
