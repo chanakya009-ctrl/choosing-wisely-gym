@@ -1808,6 +1808,16 @@ function wNext(){let p=WALL.filter(c=>WSEC==='all'||c.sec===WSEC);p.sort((a,b)=>
 R.write=function(){
   clearInterval(WTIMER);S.write=S.write||{};
   const mast=s=>{const cs=WALL.filter(c=>s==='all'||c.sec===s);return WMODE==='copy'?`${cs.filter(c=>(wst(c.id).copied||0)>0).length}/${cs.length} copied`:`${cs.filter(c=>wst(c.id).box>=2).length}/${cs.length} solid`;};
+  if(WVIEW==='all'){
+    const secs=WR.filter(s=>WSEC==='all'||s[0]===WSEC);
+    $('#main').innerHTML=`<div class="stack fade"><section class="sheet"><div class="row" style="justify-content:space-between"><h2 style="margin:0">All questions + answers</h2><button class="btn" id="wback">← Back</button></div>
+    <p class="small muted">Every question with its ideal answer on one page. Tap a question to fold it. Tick the box once you've copied it.</p>
+    <div class="tlist"><button data-ws="all" aria-pressed="${WSEC==='all'}">Everything</button>${WR.map(s=>`<button data-ws="${s[0]}" aria-pressed="${WSEC===s[0]}">${s[1]}</button>`).join('')}</div></section>
+    ${secs.map(s=>`<section class="sheet"><h3 style="margin-top:0">${s[1]}</h3>${WALL.filter(c=>c.sec===s[0]).map(c=>`<details open style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:700;font-size:1.05em">${esc(c.q)}</summary><div class="key" style="margin-top:8px">${idealHTML(c)}<label class="small"><input type="checkbox" data-wc="${c.id}" ${(wst(c.id).copied||0)>0?'checked':''}> copied</label></div></details>`).join('')}</section>`).join('')}</div>`;
+    $('#wback').onclick=()=>{WVIEW='drill';R.write();};
+    $$('[data-ws]').forEach(b=>b.onclick=()=>{WSEC=b.dataset.ws;R.write();});
+    $$('[data-wc]').forEach(b=>b.onchange=()=>{const s=Object.assign({},wst(b.dataset.wc));s.copied=b.checked?Math.max(1,s.copied||0):0;S.write[b.dataset.wc]=s;save();});
+    return;}
   if(WVIEW==='sheet'){
     $('#main').innerHTML=`<div class="stack fade"><section class="sheet"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Cheat sheet</h2><button class="btn" id="wback">← Back to drill</button></div>
     <p class="small muted">Everything the drill asks, on one page. Read it once, then go back and write it from memory.</p>
@@ -1816,7 +1826,7 @@ R.write=function(){
   if(!WCUR||(WSEC!=='all'&&WCUR.sec!==WSEC)){WCUR=WMODE==='copy'?wNextCopy():wNext();WREV=false;}
   const c=WCUR,st=wst(c.id),boxes=['to learn','1 clean write','2 clean writes','locked in'];
   $('#main').innerHTML=`<div class="stack fade">
-  <section class="sheet"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Write It</h2><button class="btn" id="wsheet">Cheat sheet</button></div>
+  <section class="sheet"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Write It</h2><div class="row"><button class="btn primary" id="wall">📋 See all questions + answers</button><button class="btn" id="wsheet">Cheat sheet</button></div></div>
    <div class="tlist" style="margin:6px 0 10px"><button data-wm="copy" aria-pressed="${WMODE==='copy'}">✍️ Copy ideal answers<span class="st">read it, write it out by hand</span></button><button data-wm="test" aria-pressed="${WMODE==='test'}">🧠 Test me<span class="st">write from memory, then check</span></button></div>
    ${WMODE==='copy'?`<p class="lede">Copy mode: each card shows the <b>ideal answer</b> the way you'd want it on the exam. Write it out by hand, word for word or as tight notes, then hit "Copied". Start with ★ Ideal exam answers, then the notes sections.</p>`:''}
    <p class="lede" ${WMODE==='copy'?'hidden':''}>Get a blank sheet of paper. Read the prompt, write everything from memory <b>by hand</b>, then reveal and tick only what you actually wrote. Cards you miss come back first; a card is "locked in" after you nail it three times.</p>
@@ -1829,6 +1839,7 @@ R.write=function(){
   $$('[data-ws]').forEach(b=>b.onclick=()=>{WSEC=b.dataset.ws;WCUR=null;R.write();});
   $$('[data-wm]').forEach(b=>b.onclick=()=>{WMODE=b.dataset.wm;WCUR=null;R.write();});
   $('#wsheet').onclick=()=>{WVIEW='sheet';R.write();};
+  $('#wall').onclick=()=>{WVIEW='all';R.write();};
   if(WMODE==='copy'){$('#wcopied').onclick=()=>{const s=Object.assign({},wst(c.id));s.copied=(s.copied||0)+1;s.last=s.last||0;S.write[c.id]=s;save();toast('Nice. Next one');WCUR=wNextCopy();R.write();};$('#wskip').onclick=()=>{const all=WALL.filter(x=>WSEC==='all'||x.sec===WSEC);WCUR=all[(all.indexOf(c)+1)%all.length];R.write();};return;}
   $('#wtime').onclick=()=>{clearInterval(WTIMER);WT0=Date.now();WTIMER=setInterval(()=>{const el=$('#wclock');if(!el){clearInterval(WTIMER);return;}const left=Math.max(0,c.secs-(Date.now()-WT0)/1000);el.textContent=left>0?`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')} left`:'Time! Finish your sentence and reveal.';if(!left)clearInterval(WTIMER);},250);};
   const reveal=()=>{WREV=true;clearInterval(WTIMER);$('#wans').innerHTML=`<div class="key fade"><b>Tick what's on your paper (the idea counts, not the exact words):</b>
